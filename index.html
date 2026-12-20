@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-
 <title>EZ 〜Evolution Zoo〜 — 全300体（1,500形態）遺伝子配合＆観察ゲーム</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -28,8 +27,14 @@
     --line: #e9dec7;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+  }
   body {
     margin: 0;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Inter", sans-serif;
     background: linear-gradient(180deg, #effaf1 0%, #fdf7ea 45%, #f9eed9 100%);
     color: var(--ink);
@@ -234,9 +239,14 @@
     50% { transform: translateY(-7px) scale(1.03); }
   }
   @keyframes popIn {
-    0% { transform: scale(0.6); opacity: 0; }
-    70% { transform: scale(1.08); opacity: 1; }
+    0% { transform: scale(0.88); opacity: 0; }
+    70% { transform: scale(1.03); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes centerPop {
+    0% { transform: translateX(-50%) scale(0.88); opacity: 0; }
+    70% { transform: translateX(-50%) scale(1.03); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
   }
   @keyframes floatUp {
     0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
@@ -253,7 +263,7 @@
     100% { opacity: 0; transform: translate(-50%, calc(-50% - 86px)) translateX(var(--hx3, -4px)) scale(0.88); }
   }
   .tap-heart {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 10002;
     line-height: 1;
@@ -300,6 +310,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
+    overscroll-behavior: contain;
     background: rgba(40, 30, 18, 0.55);
     display: flex;
     align-items: center;
@@ -321,7 +332,7 @@
     font-weight: 700;
     box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     z-index: 120;
-    animation: popIn 0.2s ease;
+    animation: centerPop 0.2s ease;
     max-width: 92vw;
     text-align: center;
   }
@@ -345,7 +356,7 @@
     text-overflow: ellipsis;
     z-index: 40;
     pointer-events: none;
-    animation: popIn 0.2s ease;
+    animation: centerPop 0.2s ease;
   }
   .gene-chip-btn {
     cursor: pointer;
@@ -365,11 +376,12 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 9999;
+    z-index: 9998;
     overflow: hidden;
+    contain: layout style paint;
   }
   .fx-flash {
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 9998;
@@ -393,7 +405,7 @@
     100% { opacity: 0; transform: scale(1.18); }
   }
   .fx-particle {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 10000;
     font-size: 18px;
@@ -406,7 +418,7 @@
     100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); opacity: 0; }
   }
   .fx-confetti {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 10000;
     width: 9px;
@@ -421,7 +433,7 @@
     100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.75); opacity: 0; }
   }
   .fx-ripple {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 9997;
     width: 24px;
@@ -436,7 +448,7 @@
     100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
   }
   .fx-banner {
-    position: fixed;
+    position: absolute;
     top: 72px;
     left: 50%;
     transform: translateX(-50%) translateY(-14px) scale(0.92);
@@ -1511,17 +1523,17 @@
 </div>
 
 <!-- Hatch Celebration Modal -->
-<div id="hatchModal" class="modal-backdrop hidden">
-  <div class="card p-5 w-full max-w-sm text-center space-y-3 pop-in">
+<div id="hatchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="card p-5 w-full max-w-sm max-h-[90dvh] overflow-y-auto text-center space-y-3 pop-in">
     <div class="text-xs font-extrabold text-amber-700 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full inline-block">🎉 新しい仲間が誕生！</div>
-    <div id="hatchModalBody"></div>
+    <div id="hatchModalBody" class="space-y-2"></div>
     <button id="closeHatchBtn" type="button" class="btn-primary w-full py-2.5 text-sm">さっそく育てる！</button>
   </div>
 </div>
 
 <!-- Info Modal -->
 <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
-  <div class="card p-4 sm:p-5 w-full max-w-md relative pop-in space-y-3">
+  <div class="card p-4 sm:p-5 w-full max-w-md max-h-[90dvh] overflow-y-auto relative pop-in space-y-3">
     <div class="flex items-center justify-between gap-2 pr-1">
       <h3 id="infoModalTitle" class="font-extrabold text-base text-emerald-900">ℹ️ ヘルプ</h3>
       <button id="closeInfoModalBtn" type="button" class="btn-ghost px-2.5 py-1 text-xs">✕ 閉じる</button>
@@ -1542,7 +1554,7 @@
 <!-- Toast -->
 <!-- Tutorial Guide Modal -->
 <div id="tutorialModal" class="modal-backdrop hidden" style="z-index: 950;">
-  <div class="tut-card p-5 w-full max-w-md relative pop-in text-center">
+  <div class="tut-card p-5 w-full max-w-md max-h-[90dvh] overflow-y-auto relative pop-in text-center">
     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/80 border border-amber-400 text-amber-950 text-[11px] font-extrabold mb-3">
       <span>🧭</span><span id="tutStepBadge">チュートリアル</span>
     </div>
@@ -1915,6 +1927,16 @@
     setTimeout(() => f.remove(), 700);
   }
   
+  function ensureFxLayer() {
+    let layer = document.getElementById('fxLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'fxLayer';
+      layer.className = 'fx-layer';
+      document.body.appendChild(layer);
+    }
+    return layer;
+  }
   function fxAnchor(el) {
     if (!el || !el.getBoundingClientRect) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     const r = el.getBoundingClientRect();
@@ -1926,7 +1948,7 @@
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.setProperty('--rc', color);
-    document.body.appendChild(el);
+    ensureFxLayer().appendChild(el);
     setTimeout(() => el.remove(), 520);
   }
   function fxBurst(x, y, emojis = ['✨','⭐','💛'], count = 8, spread = 92) {
@@ -1942,7 +1964,7 @@
       p.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 18) + 'px');
       p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 180) + 'deg');
       p.style.setProperty('--dur', (520 + Math.round(Math.random() * 260)) + 'ms');
-      document.body.appendChild(p);
+      ensureFxLayer().appendChild(p);
       setTimeout(() => p.remove(), 860);
     }
   }
@@ -1960,14 +1982,14 @@
       c.style.setProperty('--dy', Math.round(Math.sin(ang) * dist + 55) + 'px');
       c.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 720) + 'deg');
       c.style.setProperty('--dur', (820 + Math.round(Math.random() * 520)) + 'ms');
-      document.body.appendChild(c);
+      ensureFxLayer().appendChild(c);
       setTimeout(() => c.remove(), 1450);
     }
   }
   function fxFlash(kind = 'evolve') {
     const f = document.createElement('div');
     f.className = 'fx-flash ' + kind;
-    document.body.appendChild(f);
+    ensureFxLayer().appendChild(f);
     setTimeout(() => f.remove(), 900);
   }
   function fxBanner(text, kind = 'evolve') {
@@ -1976,7 +1998,7 @@
     const b = document.createElement('div');
     b.className = 'fx-banner ' + kind;
     b.textContent = text;
-    document.body.appendChild(b);
+    ensureFxLayer().appendChild(b);
     setTimeout(() => b.remove(), 2200);
   }
 
@@ -2268,7 +2290,12 @@
     setTimeout(() => {
       const el = typeof getEl === 'function' ? getEl() : null;
       if (!el) return;
-      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      try {
+        const rr = el.getBoundingClientRect();
+        if (rr.top < 0 || rr.bottom > window.innerHeight) {
+          el.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        }
+      } catch (e) {}
       el.classList.add('tut-pulse');
       tutPulseTimer = setTimeout(() => el.classList.remove('tut-pulse'), 4200);
     }, 120);
@@ -2680,7 +2707,7 @@
     const sp = SPECIES_MAP[speciesId];
     if (!sp) return;
     document.getElementById('hatchModalBody').innerHTML = `
-      <div class="my-2">${renderSpriteHtml(sp.id, 1, 132)}</div>
+      <div class="my-2 mx-auto flex items-center justify-center" style="width:136px;height:136px;">${renderSpriteHtml(sp.id, 1, 132)}</div>
       <div class="flex items-center justify-center gap-1.5">
         <span class="text-[10px] font-bold text-stone-400">No.${sp.id}</span>
         <span class="text-[10px] font-extrabold px-2 py-0.5 rounded rarity-${sp.rarity}">${sp.rarity}</span>
@@ -3466,8 +3493,8 @@
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     ['zoo','raise','fuse','shop','dex'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
     renderAll();
-    if (tabChanged && !(opts && opts.skipScroll)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tabChanged && !(opts && opts.skipScroll) && window.scrollY > 40) {
+      window.scrollTo(0, 0);
     }
   }
 
@@ -3531,8 +3558,12 @@
       createPet(pick, 0);
       sfxHatch();
       showHatchModal(pick);
-      showToast(`🎉「${SPECIES_MAP[pick].name}」が誕生しました！（初期 ${state.hatchedIds.length}/${INITIAL_IDS.length}種）`);
-      { const pt = fxAnchor(eggBtn); fxFlash('hatch'); fxConfetti(pt.x, pt.y, 44); fxBanner(`🎉 ${SPECIES_MAP[pick].name} が誕生！`, 'hatch'); }
+      {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        fxFlash('hatch');
+        fxConfetti(cx, cy, 38);
+      }
     } else {
       sfxEggTap(state.eggTaps);
     }
@@ -3580,7 +3611,7 @@
         h.style.setProperty('--hx1', `${(Math.random() - 0.5) * 18}px`);
         h.style.setProperty('--hx2', `${(Math.random() - 0.5) * 28}px`);
         h.style.setProperty('--hx3', `${(Math.random() - 0.5) * 24}px`);
-        document.body.appendChild(h);
+        ensureFxLayer().appendChild(h);
         setTimeout(() => h.remove(), 880);
       }
     }
@@ -3726,26 +3757,14 @@
       state.activeRaiseUid = Number(btn.dataset.uid);
       saveState();
       switchTab('raise', { skipScroll: true });
-      const rc = document.getElementById('raiseRoomCard');
-      if (rc) {
-        const r = rc.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) {
-          rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }
+      if (window.scrollY > 40) window.scrollTo(0, 0);
     }
     else if (action === 'select-raise') { touchRecent(Number(btn.dataset.uid));
       state.activeRaiseUid = Number(btn.dataset.uid);
       sfxTap();
       saveState();
       renderRaise();
-      const rc = document.getElementById('raiseRoomCard');
-      if (rc) {
-        const r = rc.getBoundingClientRect();
-        if (r.top < 0) {
-          rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }
+      // Keep current scroll position when picking a pet (no screen pull)
     }
     else if (action === 'detail') { openDetail(btn.dataset.id); }
     else if (action === 'craft-gene') { craftGeneRecipe(btn.dataset.id); }
