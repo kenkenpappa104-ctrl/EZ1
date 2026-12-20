@@ -28,17 +28,24 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html {
-    overflow-x: clip;
-    scrollbar-gutter: stable;
+    width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     margin: 0;
-    overflow-x: clip;
+    width: 100%;
+    overflow-x: hidden;
     overscroll-behavior-x: none;
     font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Inter", sans-serif;
     background: linear-gradient(180deg, #effaf1 0%, #fdf7ea 45%, #f9eed9 100%);
     color: var(--ink);
     min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
   .card {
     background: var(--cream-card);
@@ -97,7 +104,7 @@
     right: 0;
     bottom: 0;
     z-index: 60;
-    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
     background: linear-gradient(180deg, #433224 0%, #2b1f16 52%, #1d140e 100%);
     border-top: 2.5px solid #e0ad48;
     box-shadow: 0 -8px 24px rgba(24, 16, 10, 0.35), inset 0 1px 0 rgba(255, 232, 175, 0.35);
@@ -310,12 +317,15 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     overscroll-behavior: contain;
     background: rgba(40, 30, 18, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
     z-index: 100;
     backdrop-filter: blur(2px);
   }
@@ -449,7 +459,7 @@
   }
   .fx-banner {
     position: absolute;
-    top: 72px;
+    top: calc(72px + env(safe-area-inset-top, 0px));
     left: 50%;
     transform: translateX(-50%) translateY(-14px) scale(0.92);
     z-index: 10001;
@@ -499,12 +509,15 @@
   #titleScreen {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     z-index: 60;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
     background-color: #cdeefc;
     transition: opacity 0.36s ease, transform 0.36s ease;
   }
@@ -991,8 +1004,8 @@
   /* Live tap combo & FEVER badge */
   #comboBadge {
     position: fixed;
-    right: 14px;
-    top: 86px;
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    top: calc(86px + env(safe-area-inset-top, 0px));
     z-index: 80;
     pointer-events: none;
     display: inline-flex;
@@ -1048,6 +1061,21 @@
     button[data-action="craft-gene"]:not(:disabled) { animation: none !important; }
   }
 
+
+  button, a, .tab-btn, .card { touch-action: manipulation; }
+  @media (display-mode: standalone) {
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .pd-dock {
+      left: 0;
+      right: 0;
+      width: 100%;
+      transform: translateZ(0);
+    }
+  }
 </style>
 </head>
 <body class="pb-14" data-scene="zoo">
