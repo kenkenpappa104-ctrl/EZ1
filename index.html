@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2f9e66">
-<meta name="description" content="全300体・1,500形態の2足歩行アニマルを育成・遺伝子配合して最強の動物園を作るコレクションゲーム">
+<meta name="description" content="全300体・1,500形態の2足歩行アニマルを育成・遺伝子配合して最強の動物園を作るコレクションゲーム（広告・課金なし）">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2504,8 +2504,12 @@
     return INITIAL_IDS.filter(id => !state.hatchedIds.includes(id));
   }
   function getEggPrice(hatchedCount = state.hatchedIds.length) {
-    const tier = Math.floor(Math.max(0, hatchedCount) / 10);
-    return 100 * Math.pow(100, tier);
+    const total = INITIAL_IDS.length;
+    const h = Math.max(0, hatchedCount);
+    if (h >= total - 1) return 10000000000;
+    if (h >= total - 5) return 1000000000;
+    const tier = Math.floor(h / 10);
+    return Math.min(100000000, 100 * Math.pow(100, tier));
   }
   function formatShortYen(n) {
     if (n >= 1e12) return `${(n / 1e12).toLocaleString('ja-JP')}兆`;
@@ -2875,10 +2879,21 @@
         priceInfoEl.textContent = 'すべての初期卵を孵化済みです！';
       } else {
         const hatched = state.hatchedIds.length;
-        const nextTierAt = (Math.floor(hatched / 10) + 1) * 10;
-        const leftToJump = Math.max(0, nextTierAt - hatched);
-        const nextPrice = getEggPrice(nextTierAt);
-        priceInfoEl.textContent = `現在の卵価格：¥${formatShortYen(eggPrice)}　／　あと${leftToJump}個で ¥${formatShortYen(nextPrice)}（100倍）`;
+        const total = INITIAL_IDS.length;
+        let nextJumpAt = null;
+        for (let i = hatched + 1; i < total; i++) {
+          if (getEggPrice(i) !== eggPrice) { nextJumpAt = i; break; }
+        }
+        if (nextJumpAt === null) {
+          priceInfoEl.textContent = hatched === total - 1
+            ? `現在の卵価格：¥${formatShortYen(eggPrice)}（最後の卵）`
+            : `現在の卵価格：¥${formatShortYen(eggPrice)}`;
+        } else {
+          const leftToJump = nextJumpAt - hatched;
+          const nextPrice = getEggPrice(nextJumpAt);
+          const mult = Math.round(nextPrice / eggPrice);
+          priceInfoEl.textContent = `現在の卵価格：¥${formatShortYen(eggPrice)}　／　あと${leftToJump}個で ¥${formatShortYen(nextPrice)}（${mult}倍）`;
+        }
       }
     }
 
@@ -3874,7 +3889,7 @@
       title: '🥚 たまご',
       items: [
         '20回タップで初期55種からランダムに孵化（同じ種類は被りません）。',
-        '卵は ¥100 スタート。10個ごとに価格が100倍になります（1〜10個目 ¥100 → 11〜20個目 ¥1万 → 21〜30個目 ¥100万 → 31〜40個目 ¥1億 → 41〜50個目 ¥100億 → 51〜55個目 ¥1兆）。',
+        '卵は ¥100 スタート。10個ごとに100倍になり、1億で固定されます（1〜10個目 ¥100 → 11〜20個目 ¥1万 → 21〜30個目 ¥100万 → 31〜50個目 ¥1億 → 51〜54個目 ¥10億 → 55個目 ¥100億）。',
         '12タップ目以降は強いシェイク＆光の演出になります。'
       ]
     },
