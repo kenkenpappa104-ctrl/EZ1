@@ -1338,9 +1338,9 @@
 
   <!-- Tap multiplier toolbar -->
   <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-    <div class="text-[11px] font-bold text-stone-600" id="globalProgressLabel">発見：0 / 300種・0 / 1,500形態・遺伝子：0種</div> <span id="globalBonusPill" class="inline-flex items-center gap-1 ml-1 px-2 py-0.5 rounded-full bg-orange-100 border border-orange-300 text-orange-900 text-[10px] font-extrabold">🔥 ボーナス準備中</span>
+    <div class="text-[11px] font-bold text-stone-600" id="globalProgressLabel">発見：0 / 300種・0 / 1,500形態・遺伝子：0種</div>
     <button type="button" id="globalPermitPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-amber-300 text-stone-800 text-[10px] font-extrabold shadow-sm hover:bg-amber-50 transition cursor-pointer" title="クリックで配合タブへ移動">
-      <span id="globalPermitText">🎯 🥈 上位配合 許可証：0 / 500万円</span>
+      <span id="globalPermitText">🎯 🥈 上位配合 許可証：0 / 1,500万円</span>
       <span class="w-12 h-1.5 bg-stone-200 rounded-full overflow-hidden shrink-0"><span id="globalPermitBar" class="block h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-fuchsia-500 transition-all duration-300" style="width:0%"></span></span>
     </button>
   </div>
@@ -1359,33 +1359,19 @@
           <button id="goEggBtn" class="btn-sun px-3 py-1.5 text-xs">🥚 卵へ</button>
         </div>
       </div>
-      <div id="zooTimedBonusBanner" class="rounded-2xl border-2 border-orange-300 bg-gradient-to-r from-amber-100 via-orange-50 to-rose-100 p-3 flex flex-col gap-1.5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-sm">🔥 5分ランダム編成ボーナス</span>
-            <span id="timedBonusAttrName" class="text-sm font-extrabold text-orange-900">読み込み中...</span>
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-300/90 text-amber-950 border border-amber-400">収益 5倍！</span>
+      <details id="zooAttrBonusPanel" class="rounded-xl border border-amber-200/90 bg-amber-50/60 px-3 py-1.5">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-extrabold text-stone-800">
+          <span class="inline-flex items-center gap-1.5">🌟 <span id="zooAttrBonusTotal">属性ボーナス +0%</span> <button type="button" class="info-btn" data-info="attr" title="属性ボーナスの説明" aria-label="属性ボーナスの説明">i</button></span>
+          <span class="text-[10px] font-bold text-stone-500">内訳 ▾</span>
+        </summary>
+        <div id="zooAttrBonusChips" class="flex flex-wrap gap-1.5 text-[11px] font-bold pt-2 pb-1"></div>
+      </details>
+      <div id="zooMeadowArea" class="zoo-meadow p-3 sm:p-4 space-y-2" data-biome="forest">
+        <div class="flex items-center gap-2.5">
+          <span id="zooBiomeBadge" class="zoo-biome-badge shrink-0">🌿 森・草原 ×5｜05:00</span>
+          <div class="flex-1 h-1.5 rounded-full bg-white/55 overflow-hidden">
+            <div id="timedBonusBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-300" style="width:100%"></div>
           </div>
-          <div class="flex items-center gap-1.5 text-xs font-extrabold text-orange-900">
-            <span>切替まで</span>
-            <span id="timedBonusTimer" class="font-mono text-sm px-2 py-0.5 rounded-lg bg-white/90 border border-orange-300 tabular-nums">05:00</span>
-          </div>
-        </div>
-        <div class="w-full h-2 rounded-full bg-white/80 overflow-hidden border border-orange-200">
-          <div id="timedBonusBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-300" style="width:100%"></div>
-        </div>
-      </div>
-      <div id="zooAttrBonusPanel" class="rounded-2xl border-2 border-amber-200 bg-gradient-to-r from-amber-50/90 via-emerald-50/80 to-sky-50/90 p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="info-pill-row"><span class="text-xs font-extrabold text-stone-800">🌟 属性ボーナス</span><button type="button" class="info-btn" data-info="attr" title="属性ボーナスの説明" aria-label="属性ボーナスの説明">i</button></div>
-          <span id="zooAttrBonusTotal" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">属性ボーナス +0%</span>
-        </div>
-        <div id="zooAttrBonusChips" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
-      </div>
-      <div id="zooMeadowArea" class="zoo-meadow p-3 sm:p-4 space-y-2.5" data-biome="forest">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="zooBiomeBadge" class="zoo-biome-badge">🌿 森・草原エリア（収益×5中！）</span>
-          <span class="text-[10px] font-bold opacity-80 bg-white/70 text-stone-700 px-2 py-0.5 rounded-full">5分ごとに背景＆×5属性がチェンジ！</span>
         </div>
         <div id="zooGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
       </div>
@@ -1610,6 +1596,14 @@
       <div>
         <h3 class="font-extrabold text-sm mb-2 text-emerald-900">⚡ 永続強化</h3>
         <div id="shopUpgradeGrid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="font-extrabold text-sm text-sky-900">🏞️ 属性別の設備強化</h3>
+          <span id="shopAttrFacilitySummary" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">合計 Lv.0 / 70</span>
+        </div>
+        <div id="shopAttrFacilityGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
 
       <div>
@@ -1932,6 +1926,7 @@
           if (!Array.isArray(state.zooIds)) state.zooIds = [];
           if (!state.discovered || typeof state.discovered !== 'object') state.discovered = {};
           if (!state.zooStats || typeof state.zooStats !== 'object') state.zooStats = {};
+          if (!state.fatigue || typeof state.fatigue !== 'object') state.fatigue = {};
           if (!state.attrEvent || typeof state.attrEvent !== 'object') state.attrEvent = { attr: '', remainSec: ATTR_EVENT_DURATION };
           if (!state.tutorials || typeof state.tutorials !== 'object') state.tutorials = { egg: false, raiseFirst: false, goal300: false, fuse: false, glove: false, optimize: false };
         }
@@ -2317,7 +2312,122 @@
     }
     if (!Array.isArray(state.shop.decors)) state.shop.decors = [];
     if (!state.shop.buys || typeof state.shop.buys !== 'object') state.shop.buys = {};
+    if (!state.shop.attrFacilities || typeof state.shop.attrFacilities !== 'object') state.shop.attrFacilities = {};
   }
+  const ATTR_FACILITIES = [
+    { attr: '街・おうち',     icon: '🏠', name: 'まちなみベンチ' },
+    { attr: '森・草原',       icon: '🌿', name: 'ツリーハウス展望台' },
+    { attr: '海・川・水辺',   icon: '🌊', name: 'オーシャン大水槽' },
+    { attr: '空・山・岩場',   icon: '⛰️', name: 'スカイロープウェイ' },
+    { attr: '夜・洞窟・密林', icon: '🌙', name: 'ホタルのイルミ' },
+    { attr: '砂漠・サバンナ', icon: '☀️', name: 'オアシスサファリ' },
+    { attr: '雪原・極地',     icon: '❄️', name: 'オーロラ氷の宮殿' }
+  ];
+  const ATTR_FACILITY_MAX_LV = 10;
+  const ATTR_FACILITY_COSTS = [5000, 20000, 80000, 300000, 1200000, 5000000, 20000000, 80000000, 350000000, 1500000000];
+  function ensureAttrFacilitiesState() {
+    ensureShopState();
+    if (!state.shop.attrFacilities || typeof state.shop.attrFacilities !== 'object') {
+      state.shop.attrFacilities = {};
+    }
+    for (const f of ATTR_FACILITIES) {
+      if (typeof state.shop.attrFacilities[f.attr] !== 'number' || !Number.isFinite(state.shop.attrFacilities[f.attr]) || state.shop.attrFacilities[f.attr] < 0) {
+        state.shop.attrFacilities[f.attr] = 0;
+      }
+    }
+  }
+  function getAttrFacilityLv(attr) {
+    ensureAttrFacilitiesState();
+    return state.shop.attrFacilities[attr] || 0;
+  }
+  function getAttrFacilityMult(attr) {
+    return 1 + getAttrFacilityLv(attr) * 0.20;
+  }
+  function getAttrFacilityCost(attr) {
+    const lv = Math.max(0, Math.min(ATTR_FACILITY_MAX_LV - 1, getAttrFacilityLv(attr)));
+    return ATTR_FACILITY_COSTS[lv];
+  }
+  function buyAttrFacility(attr) {
+    ensureAttrFacilitiesState();
+    const f = ATTR_FACILITIES.find(x => x.attr === attr);
+    if (!f) return;
+    const lv = state.shop.attrFacilities[attr] || 0;
+    if (lv >= ATTR_FACILITY_MAX_LV) return;
+    const cost = getAttrFacilityCost(attr);
+    if (state.money < cost) { showToast('お金が足りません！'); return; }
+    state.money -= cost;
+    state.shop.attrFacilities[attr] = lv + 1;
+    if (typeof sfxEvolve === 'function') sfxEvolve();
+    showToast(`${f.icon} ${f.name}を Lv.${lv + 1} に強化！（${attr}の収益 +${(lv + 1) * 20}%）`);
+    saveState(); renderAll();
+  }
+
+  // === Audience Fatigue & Newcomer Spotlight ===
+  const SPOTLIGHT_DURATION = 300;   // 新入り注目タイム: 5分 (×1.50)
+  const FRESH_DURATION = 300;       // 通常好調タイム: その後5分 (×1.00)
+  const FATIGUE_RAMP_SEC = 600;     // 10分かけて 1.00 -> 0.70 へ低下
+  const FATIGUE_FLOOR = 0.70;       // 下限70%
+  const REST_FULL_SEC = 180;        // ベンチで3分休ませると注目タイム復活
+
+  function ensureFatigueState() {
+    if (!state.fatigue || typeof state.fatigue !== 'object') state.fatigue = {};
+  }
+  function getPetFatigueRec(uid) {
+    ensureFatigueState();
+    if (!state.fatigue[uid] || typeof state.fatigue[uid] !== 'object') {
+      state.fatigue[uid] = { placedSec: 0, restSec: REST_FULL_SEC, spotlightSec: 0 };
+    }
+    const r = state.fatigue[uid];
+    if (typeof r.placedSec !== 'number' || !Number.isFinite(r.placedSec) || r.placedSec < 0) r.placedSec = 0;
+    if (typeof r.restSec !== 'number' || !Number.isFinite(r.restSec) || r.restSec < 0) r.restSec = 0;
+    if (typeof r.spotlightSec !== 'number' || !Number.isFinite(r.spotlightSec) || r.spotlightSec < 0) r.spotlightSec = 0;
+    return r;
+  }
+  function markPetPlaced(uid) {
+    const r = getPetFatigueRec(uid);
+    const refreshed = r.restSec >= REST_FULL_SEC || (r.placedSec === 0 && r.spotlightSec === 0);
+    if (refreshed) {
+      r.spotlightSec = SPOTLIGHT_DURATION;
+      r.placedSec = 0;
+      r.restSec = 0;
+      return true;
+    }
+    r.restSec = 0;
+    return false;
+  }
+  function getPetConditionInfo(pet) {
+    if (!pet) return { mult: 1.0, status: 'normal', label: '', remainSec: 0, readySpotlight: false };
+    const r = getPetFatigueRec(pet.uid);
+    const isOshi = state.oshiUid && pet.uid === state.oshiUid;
+    const isPlaced = state.zooIds.includes(pet.uid);
+    const readySpotlight = !isPlaced && (r.restSec >= REST_FULL_SEC || (r.placedSec === 0 && r.spotlightSec === 0));
+    if (isPlaced) {
+      if (r.spotlightSec > 0) {
+        return { mult: 1.50, status: 'spotlight', label: `✨注目+50%`, remainSec: Math.ceil(r.spotlightSec), readySpotlight: false };
+      }
+      if (!isOshi && r.placedSec > FRESH_DURATION) {
+        const over = Math.min(FATIGUE_RAMP_SEC, r.placedSec - FRESH_DURATION);
+        const mult = Math.max(FATIGUE_FLOOR, 1.0 - (1.0 - FATIGUE_FLOOR) * (over / FATIGUE_RAMP_SEC));
+        const pct = Math.round(mult * 100);
+        return { mult, status: 'tired', label: `😪飽き${pct}%`, remainSec: 0, readySpotlight: false };
+      }
+      return { mult: 1.0, status: 'normal', label: '', remainSec: 0, readySpotlight: false };
+    }
+    if (readySpotlight) {
+      return { mult: 1.50, status: 'ready', label: '✨注目OK', remainSec: 0, readySpotlight: true };
+    }
+    if (r.placedSec > FRESH_DURATION) {
+      return { mult: 1.0, status: 'resting', label: '💤回復中', remainSec: Math.ceil(Math.max(0, REST_FULL_SEC - r.restSec)), readySpotlight: false };
+    }
+    return { mult: 1.0, status: 'normal', label: '', remainSec: 0, readySpotlight: false };
+  }
+  function getPlacedPetIncome(pet) {
+    if (!pet) return 0;
+    const base = getEffectivePetIncomeWithOshi(pet);
+    const cond = getPetConditionInfo(pet);
+    return Math.round(base * cond.mult);
+  }
+
   function getIncomeBonusPct() {
     ensureShopState();
     const gateBonus = (state.shop.gateLv || 0) * 0.20;
@@ -2413,6 +2523,40 @@
           </button>
         </div>`;
     }).join('');
+
+    const facGrid = document.getElementById('shopAttrFacilityGrid');
+    const facSum = document.getElementById('shopAttrFacilitySummary');
+    if (facGrid) {
+      ensureAttrFacilitiesState();
+      ensureAttrEventState();
+      let sumLv = 0;
+      facGrid.innerHTML = ATTR_FACILITIES.map(f => {
+        const lv = state.shop.attrFacilities[f.attr] || 0;
+        sumLv += lv;
+        const isMax = lv >= ATTR_FACILITY_MAX_LV;
+        const cost = getAttrFacilityCost(f.attr);
+        const afford = state.money >= cost;
+        const isHot = state.attrEvent && state.attrEvent.attr === f.attr;
+        return `
+          <div class="rounded-2xl border-2 ${isHot ? 'border-orange-400 bg-orange-50/70 ring-2 ring-orange-200' : (isMax ? 'border-sky-300 bg-sky-50/60' : 'border-stone-200 bg-white')} p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-extrabold text-xs">${f.icon} ${f.name}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Lv.${lv}/${ATTR_FACILITY_MAX_LV}</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 mt-1">
+                <span class="text-[10px] font-bold text-stone-500">${f.attr}</span>
+                ${isHot ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-orange-500 text-white">🔥今×5中！</span>' : ''}
+              </div>
+              <p class="text-[11px] text-sky-800 font-bold mt-1">現在：+${lv * 20}%（次：+${Math.min(ATTR_FACILITY_MAX_LV, lv + 1) * 20}%）</p>
+            </div>
+            <button type="button" data-action="buy-attr-facility" data-attr="${f.attr}" ${isMax || !afford ? 'disabled' : ''} class="w-full py-1.5 rounded-xl text-[11px] font-extrabold ${isMax ? 'bg-sky-200 text-sky-800 cursor-default' : (afford ? 'btn-primary' : 'bg-stone-200 text-stone-400 cursor-not-allowed')}">
+              ${isMax ? 'MAX 達成！' : `強化（¥${cost.toLocaleString('ja-JP')}）`}
+            </button>
+          </div>`;
+      }).join('');
+      if (facSum) facSum.textContent = `合計 Lv.${sumLv} / ${ATTR_FACILITIES.length * ATTR_FACILITY_MAX_LV}`;
+    }
 
     const essenceBox = document.getElementById('shopEssenceBox');
     if (essenceBox) {
@@ -2750,7 +2894,7 @@
   function getEffectiveUnitIncome(speciesId, taps, limitBreak = 0) {
     const sp = SPECIES_MAP[speciesId];
     if (!sp) return 0;
-    const base = getIncome(speciesId, taps, limitBreak);
+    const base = getIncome(speciesId, taps, limitBreak) * getAttrFacilityMult(sp.cat);
     return isBonusAttr(sp.cat) ? base * ATTR_EVENT_MULT : base;
   }
   function formatClockMMSS(sec) {
@@ -2773,7 +2917,7 @@
     let sum = 0;
     for (const uid of state.zooIds) {
       const pet = state.owned.find(p => p.uid === uid);
-      if (pet) sum += getEffectivePetIncomeWithOshi(pet);
+      if (pet) sum += getPlacedPetIncome(pet);
     }
     const attrBonus = getAttributeBonusInfo().totalBonus;
     return Math.round(sum * (1 + getIncomeBonusPct() + attrBonus));
@@ -2783,19 +2927,13 @@
     const attr = state.attrEvent.attr;
     const rem = state.attrEvent.remainSec;
     const mmss = formatClockMMSS(rem);
-    const pill = document.getElementById('globalBonusPill');
-    if (pill) {
-      pill.textContent = `🔥 ${attr} ×${ATTR_EVENT_MULT} (${mmss})`;
+    const info = ATTR_BIOME_MAP[attr] || ATTR_BIOME_MAP['森・草原'];
+    const badge = document.getElementById('zooBiomeBadge');
+    if (badge) {
+      badge.textContent = `${info.icon} ${attr} ×${ATTR_EVENT_MULT}｜${mmss}`;
+      badge.classList.toggle('text-rose-600', rem <= 15);
     }
-    const nameEl = document.getElementById('timedBonusAttrName');
-    const timerEl = document.getElementById('timedBonusTimer');
     const barEl = document.getElementById('timedBonusBar');
-    if (nameEl) nameEl.textContent = `${attr}`;
-    if (timerEl) {
-      timerEl.textContent = mmss;
-      timerEl.classList.toggle('text-rose-600', rem <= 15);
-      timerEl.classList.toggle('border-rose-400', rem <= 15);
-    }
     if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, (rem / ATTR_EVENT_DURATION) * 100))}%`;
   }
   function renderZooRanking() {
@@ -3101,10 +3239,11 @@
     const remPet = state.owned.find(p => p.uid === removeUid);
     const addPet = state.owned.find(p => p.uid === addUid);
     state.zooIds[idx] = addUid;
+    const gotSpot = markPetPlaced(addUid);
     touchRecent(addUid);
     closeSwapModal();
     sfxPlace();
-    showToast(`🔁「${remPet ? SPECIES_MAP[remPet.speciesId].name : ''}」を外して「${addPet ? SPECIES_MAP[addPet.speciesId].name : ''}」を編成しました！`);
+    showToast(`🔁「${remPet ? SPECIES_MAP[remPet.speciesId].name : ''}」を外して「${addPet ? SPECIES_MAP[addPet.speciesId].name : ''}」を編成！${gotSpot ? ' ✨注目タイム+50%(5分)' : ''}`);
     saveState();
     renderAll();
     if (modalSpeciesId) openDetail(modalSpeciesId);
@@ -3115,7 +3254,7 @@
     const pet = { uid, speciesId, taps, limitBreak: 0 };
     state.owned.push(pet);
     addDiscovered(speciesId, getStage(taps));
-    if (state.zooIds.length < 10) state.zooIds.push(uid);
+    if (state.zooIds.length < 10) { state.zooIds.push(uid); markPetPlaced(uid); }
     state.activeRaiseUid = uid;
     touchRecent(uid);
     return pet;
@@ -3207,8 +3346,7 @@
     const info = ATTR_BIOME_MAP[attr] || ATTR_BIOME_MAP['森・草原'];
     const meadow = document.getElementById('zooMeadowArea');
     if (meadow) meadow.setAttribute('data-biome', info.key);
-    const badge = document.getElementById('zooBiomeBadge');
-    if (badge) badge.textContent = `${info.icon} ${info.label}（${attr} 収益×5中！）`;
+    renderTimedBonusUI();
   }
 
   function renderZoo() {
@@ -3248,7 +3386,8 @@
         const st = getStage(pet.taps);
         const bonusOn = isBonusAttr(sp.cat);
         const isOshi = state.oshiUid === pet.uid;
-        const inc = getEffectivePetIncomeWithOshi(pet);
+        const cond = getPetConditionInfo(pet);
+        const inc = Math.round(getEffectivePetIncomeWithOshi(pet) * cond.mult);
         const bubble = activeObsUid === pet.uid
           ? `<div class="obs-bubble">💬 ${sp.action}</div>`
           : '';
@@ -3261,9 +3400,8 @@
             <div class="zoo-slot-top">
               <span class="flex items-center gap-1">
                 <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm rarity-${sp.rarity}">${sp.rarity}</span>
-                ${isOshi ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-amber-400 text-amber-950">⭐推し</span>' : ''}
-                ${bonusOn ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-orange-500 text-white">🔥×5</span>' : ''}
-                ${getPetLimitBreak(pet) > 0 ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm ${getPetLimitBreak(pet) >= MAX_LIMIT_BREAK ? 'bg-amber-500 text-white' : 'bg-rose-500 text-white'}">${getPetLimitBreak(pet) >= MAX_LIMIT_BREAK ? '🏆MAX' : `💥+${getPetLimitBreak(pet)}`}</span>` : ''}
+                ${isOshi ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-amber-400 text-amber-950">⭐</span>' : ''}
+                ${cond.status === 'spotlight' ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-amber-300 text-amber-950">✨注目</span>' : (cond.status === 'tired' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-rose-500 text-white">${cond.label}</span>` : (bonusOn ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm bg-orange-500 text-white">×5</span>' : ''))}
               </span>
               <span class="flex items-center gap-1">
                 <button type="button" data-action="observe" data-uid="${pet.uid}" class="w-5 h-5 rounded-full bg-white/90 hover:bg-sky-100 text-sky-700 text-[10px] cursor-pointer" title="観察する">💬</button>
@@ -3317,11 +3455,14 @@
       const placed = state.zooIds.includes(p.uid);
       const bonusOn = isBonusAttr(sp.cat);
       const isOshi = state.oshiUid === p.uid;
+      const pCond = getPetConditionInfo(p);
+      const condBadge = pCond.status === 'spotlight' ? '<span class="px-1 rounded bg-amber-300 text-amber-950 font-extrabold">✨+50%</span>' : (pCond.status === 'ready' ? '<span class="px-1 rounded bg-emerald-200 text-emerald-900 font-extrabold">注目OK</span>' : (pCond.status === 'tired' ? `<span class="px-1 rounded bg-rose-100 text-rose-700 font-extrabold">${pCond.label}</span>` : (pCond.status === 'resting' ? '<span class="px-1 rounded bg-slate-200 text-slate-600 font-extrabold">💤回復</span>' : ''))); 
       return `
         <div class="rounded-2xl border-2 ${isOshi ? 'border-amber-400 bg-amber-50/70' : (bonusOn ? 'border-orange-400 bg-orange-50/50' : (placed ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-white'))} p-2 text-center">
           <div class="flex items-center justify-between text-[9px] font-bold mb-0.5">
             <span class="text-stone-400">No.${sp.id}</span>
             <span class="flex items-center gap-0.5">
+              ${condBadge}
               ${bonusOn ? '<span class="px-1 rounded bg-orange-500 text-white font-extrabold">×5</span>' : ''}
               <span class="px-1.5 rounded rarity-${sp.rarity}">${sp.rarity}</span>
             </span>
@@ -3597,10 +3738,10 @@
   // === Fusion Permits (5-min rolling income permanent unlocks) ===
   const PERMIT_WINDOW_SEC = 300;
   const PERMIT_CONFIG = [
-    { key: 'upper',   source: '上位配合', rarity: 'R',   label: '上位配合 許可証',   icon: '🥈', target: 5000000 },
-    { key: 'legend',  source: '伝説配合', rarity: 'SR',  label: '伝説配合 許可証',   icon: '🥇', target: 100000000 },
-    { key: 'myth',    source: '幻配合',   rarity: 'SSR', label: '幻配合 許可証',     icon: '👑', target: 1000000000 },
-    { key: 'eternal', source: '特別解放', rarity: 'SSR', label: 'エターナルの遺伝子', icon: '♾️', target: 10000000000, grantSpeciesId: '300' }
+    { key: 'upper',   source: '上位配合', rarity: 'R',   label: '上位配合 許可証',   icon: '🥈', target: 15000000 },
+    { key: 'legend',  source: '伝説配合', rarity: 'SR',  label: '伝説配合 許可証',   icon: '🥇', target: 300000000 },
+    { key: 'myth',    source: '幻配合',   rarity: 'SSR', label: '幻配合 許可証',     icon: '👑', target: 5000000000 },
+    { key: 'eternal', source: '特別解放', rarity: 'SSR', label: 'エターナルの遺伝子', icon: '♾️', target: 50000000000, grantSpeciesId: '300' }
   ];
   function ensurePermitState() {
     if (!state.permits || typeof state.permits !== 'object') {
@@ -4476,11 +4617,14 @@
         showToast('⭐ 推し（お気に入り）の動物は動物園から外せません！先に推しを解除してください');
         return;
       }
-      state.zooIds.splice(idx, 1); sfxPlace(); showToast('動物園から外しました');
+      state.zooIds.splice(idx, 1); sfxPlace(); showToast('動物園から外しました（ベンチで3分休むと✨注目タイム復活！）');
     }
     else {
       if (state.zooIds.length >= 10) { openSwapModal(uid); return; }
-      state.zooIds.push(uid); touchRecent(uid); sfxPlace(); showToast('動物園に配置しました！');
+      state.zooIds.push(uid);
+      const gotSpot = markPetPlaced(uid);
+      touchRecent(uid); sfxPlace();
+      showToast(gotSpot ? '✨ 動物園に配置！注目タイム（5分間 収益+50%）発動！' : '動物園に配置しました！');
     }
     saveState(); renderAll();
   }
@@ -4500,10 +4644,18 @@
     const pinned = (state.oshiUid && state.zooIds.includes(state.oshiUid) && state.owned.some(p => p.uid === state.oshiUid))
       ? [state.oshiUid]
       : [];
+    const prevSet = new Set(state.zooIds);
     const sorted = state.owned
       .filter(p => !pinned.includes(p.uid))
-      .sort((a,b) => getEffectiveUnitIncome(b.speciesId, b.taps, b.limitBreak || 0) - getEffectiveUnitIncome(a.speciesId, a.taps, a.limitBreak || 0));
+      .sort((a,b) => {
+        const ca = getPetConditionInfo(a);
+        const cb = getPetConditionInfo(b);
+        const ia = getEffectiveUnitIncome(a.speciesId, a.taps, a.limitBreak || 0) * (ca.status === 'ready' ? 1.5 : ca.mult);
+        const ib = getEffectiveUnitIncome(b.speciesId, b.taps, b.limitBreak || 0) * (cb.status === 'ready' ? 1.5 : cb.mult);
+        return ib - ia;
+      });
     state.zooIds = pinned.concat(sorted.slice(0, 10 - pinned.length).map(p => p.uid));
+    for (const uid of state.zooIds) { if (!prevSet.has(uid)) markPetPlaced(uid); }
     sfxTap();
     showToast(pinned.length
       ? `⭐ 推しを固定したまま、収入上位を含む${state.zooIds.length}体を配置しました！`
@@ -4618,6 +4770,7 @@
     else if (action === 'detail') { openDetail(btn.dataset.id); }
     else if (action === 'craft-gene') { craftGeneRecipe(btn.dataset.id, btn.dataset.recipeIdx !== undefined ? Number(btn.dataset.recipeIdx) : -1); }
     else if (action === 'buy-upgrade') { buyUpgrade(btn.dataset.id); }
+    else if (action === 'buy-attr-facility') { buyAttrFacility(btn.dataset.attr); }
     else if (action === 'buy-decor') { buyDecor(btn.dataset.id); }
     else if (action === 'buy-item') { buyItem(btn.dataset.id); }
     else if (action === 'exchange-essence') { exchangeEssence(Number(btn.dataset.times) || 1); }
@@ -4634,7 +4787,8 @@
       owned: [], zooIds: [], activeRaiseUid: null, discovered: {}, hatchedIds: [], genes: {}, geneEssence: 0, permits: { upper: false, legend: false, myth: false, eternal: false }, incomeLog: [], best5MinIncome: 0, playTimeSec: 0, dexCompleted: false, clearTimeSec: 0, recentUids: [], oshiUid: null,
       attrEvent: { attr: pickRandomAttr(''), remainSec: ATTR_EVENT_DURATION },
       zooStats: {},
-      shop: { gloveLv: 0, gateLv: 0, autoLv: 0, decors: [], buys: {} },
+      fatigue: {},
+      shop: { gloveLv: 0, gateLv: 0, autoLv: 0, decors: [], buys: {}, attrFacilities: {} },
       tutorials: { egg: false, raiseFirst: false, goal300: false, fuse: false, glove: false, optimize: false },
       muted: state.muted
     };
@@ -4697,11 +4851,29 @@
       if (!pet) continue;
       const sid = pet.speciesId;
       if (!state.zooStats[sid]) state.zooStats[sid] = { placedSec: 0, earned: 0 };
-      const unitInc = getEffectivePetIncomeWithOshi(pet) * globalMult;
+      const fRec = getPetFatigueRec(uid);
+      const condNow = getPetConditionInfo(pet);
+      const unitInc = getEffectivePetIncomeWithOshi(pet) * condNow.mult * globalMult;
+      if (fRec.spotlightSec > 0) {
+        fRec.spotlightSec = Math.max(0, fRec.spotlightSec - 1);
+      } else if (!(state.oshiUid && uid === state.oshiUid)) {
+        fRec.placedSec = Math.min(FRESH_DURATION + FATIGUE_RAMP_SEC, fRec.placedSec + 1);
+      }
+      fRec.restSec = 0;
       state.zooStats[sid].placedSec += 1;
       state.zooStats[sid].earned += unitInc;
       totalEarnedThisTick += unitInc;
       dirty = true;
+    }
+    const placedUidSet = new Set(state.zooIds);
+    for (const p of state.owned) {
+      if (placedUidSet.has(p.uid)) continue;
+      const fRec = getPetFatigueRec(p.uid);
+      if (fRec.restSec < REST_FULL_SEC) {
+        fRec.restSec = Math.min(REST_FULL_SEC, fRec.restSec + 1);
+        if (fRec.placedSec > 0) fRec.placedSec = Math.max(0, fRec.placedSec - 2);
+        if (fRec.restSec >= REST_FULL_SEC) fRec.placedSec = 0;
+      }
     }
     const inc = Math.round(totalEarnedThisTick);
     if (inc > 0) { state.money += inc; dirty = true; }
@@ -4876,7 +5048,13 @@
 (function() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
+      var swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function() {
+        if (!swReloaded) { swReloaded = true; location.reload(); }
+      });
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(function(reg) {
+        if (reg && reg.update) reg.update();
+      }).catch(function() {});
     });
   }
 })();
