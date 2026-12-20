@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ez-zoo-pwa-v2';
+const CACHE_NAME = 'ez-zoo-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,7 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon-180.png',
-  './icons/favicon-64.png',
-  './assets/ui/title-bg.jpg',
-  './assets/ui/logo-title.webp',
-  './assets/ui/logo-header.webp'
+  './icons/favicon-64.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,11 +35,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   const isSameOrigin = url.origin === self.location.origin;
   const isTailwind = url.hostname === 'cdn.tailwindcss.com';
-
-  // Ignore unrelated external requests (e.g. ad SDKs)
   if (!isSameOrigin && !isTailwind) return;
 
-  // Navigation requests: network first with cached index.html fallback
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -56,15 +50,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets & images & Tailwind: cache-first, populate cache on miss
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        if (res && (res.status === 200 || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
+        if (!res || res.status !== 200) return res;
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
       }).catch(() => cached);
     })
