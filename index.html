@@ -1467,6 +1467,34 @@
     color: #ffffff !important;
   }
 
+
+
+  /* === Simple Egg Crack Effect (v17) === */
+  .egg-crack-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    overflow: visible;
+  }
+  #eggEmoji {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+  }
+  #eggCrackText {
+    position: relative;
+    z-index: 4;
+  }
+  @keyframes eggTapPop {
+    0%   { transform: scale(0.94) rotate(-5deg); }
+    45%  { transform: scale(1.05) rotate(4deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .egg-hit-soft { animation: eggTapPop 0.18s ease-out !important; }
+
 </style>
 </head>
 <body class="pb-14" data-scene="zoo">
@@ -1645,10 +1673,15 @@
           <span id="eggRemainBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">残り55種</span>
         </div>
 
-        <div id="eggStageArea" class="relative py-6">
+        <div id="eggStageArea" class="relative py-6" data-heat="0">
           <button id="eggTapBtn" class="w-36 h-36 rounded-full bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-300 shadow-lg flex flex-col items-center justify-center cursor-pointer focus:outline-none relative z-10">
+            <svg id="eggCrackSvg" class="egg-crack-svg" viewBox="0 0 144 144" aria-hidden="true">
+              <path id="eggCrackPath1" d="M56 36 L66 52 L58 64 L70 76" fill="none" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0;transition:opacity .2s"/>
+              <path id="eggCrackPath2" d="M88 40 L79 58 L89 68 L74 84 L82 96" fill="none" stroke="#2b2118" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0;transition:opacity .2s"/>
+              <path id="eggCrackPath3" d="M44 76 L58 72 L68 88 L88 80 L102 90" fill="none" stroke="#ff6b6b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0;transition:opacity .2s"/>
+            </svg>
             <span id="eggEmoji" class="text-6xl leading-none">🥚</span>
-            <span id="eggCrackText" class="text-[11px] font-bold text-amber-700 mt-1">タップしよう！</span>
+            <span id="eggCrackText" class="text-[11px] font-extrabold mt-1">タップしよう！</span>
           </button>
         </div>
 
@@ -3880,12 +3913,36 @@
     renderZooRanking();
   }
 
+  function playEggTapJuice(taps, isHatch) {
+    const btn = document.getElementById('eggTapBtn');
+    const p1 = document.getElementById('eggCrackPath1');
+    const p2 = document.getElementById('eggCrackPath2');
+    const p3 = document.getElementById('eggCrackPath3');
+    if (p1) p1.style.opacity = taps >= 6 ? '1' : '0';
+    if (p2) p2.style.opacity = taps >= 11 ? '1' : '0';
+    if (p3) p3.style.opacity = taps >= 15 ? '1' : '0';
+    if (btn && !isHatch) {
+      btn.classList.remove('egg-hit-soft');
+      void btn.offsetWidth;
+      btn.classList.add('egg-hit-soft');
+    }
+  }
   function renderRaise() {
     const remain = getRemainingInitialIds().length;
     document.getElementById('eggRemainBadge').textContent = remain > 0 ? `残り${remain}種` : '初期55種コンプ！';
     document.getElementById('eggProgressLabel').textContent = `${Math.min(20, state.eggTaps)} / 20 タップ`;
     document.getElementById('eggProgressBar').style.width = `${Math.min(100, (state.eggTaps / 20) * 100)}%`;
     document.getElementById('eggEmoji').textContent = remain === 0 ? '👑' : (state.eggReady ? (state.eggTaps >= 14 ? '🐣' : '🥚') : '✨');
+    const eArea = document.getElementById('eggStageArea');
+    if (eArea) {
+      eArea.setAttribute('data-heat', (!state.eggReady || remain === 0) ? 'idle' : (state.eggTaps >= 14 ? '2' : (state.eggTaps >= 7 ? '1' : '0')));
+      const p1 = document.getElementById('eggCrackPath1');
+      const p2 = document.getElementById('eggCrackPath2');
+      const p3 = document.getElementById('eggCrackPath3');
+      if (p1) p1.style.opacity = state.eggReady && state.eggTaps >= 6 ? '1' : '0';
+      if (p2) p2.style.opacity = state.eggReady && state.eggTaps >= 11 ? '1' : '0';
+      if (p3) p3.style.opacity = state.eggReady && state.eggTaps >= 15 ? '1' : '0';
+    }
     document.getElementById('eggCrackText').textContent = remain === 0 ? '初期55種達成！' : (state.eggReady ? `あと ${Math.max(0, 20 - state.eggTaps)} タップ！` : '下のボタンで次の卵へ');
     const eggPrice = getEggPrice();
     const canAffordEgg = state.money >= eggPrice;
@@ -4882,6 +4939,7 @@
     state.eggTaps += tapAmt;
     const eggBtn = document.getElementById('eggTapBtn');
     spawnFloat(document.getElementById('eggStageArea'), `+${tapAmt}`);
+    playEggTapJuice(state.eggTaps, state.eggTaps >= 20);
 
     if (state.eggTaps >= 20) {
       const rem = getRemainingInitialIds();
