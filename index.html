@@ -1253,6 +1253,220 @@
   .clear-rank-1 .clear-img { max-width: 158px; border-color: #f59e0b; }
   .clear-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+
+  /* === Cute Pop-Zine × Persona-Inspired UI Overhaul (v15) === */
+  :root {
+    --ez-ink: #2b2118;
+    --ez-cream: #fffaf0;
+    --ez-sun: #ffd43b;
+    --ez-coral: #ff6b6b;
+    --ez-mint: #2ec486;
+    --ez-sky: #38bdf8;
+  }
+
+  /* Subtle graphic halftone + diagonal pop backdrop */
+  body {
+    background-color: #fff6e6 !important;
+    background-image:
+      radial-gradient(rgba(43, 33, 24, 0.045) 1.2px, transparent 1.2px),
+      repeating-linear-gradient(
+        -32deg,
+        rgba(255, 212, 59, 0.06) 0px,
+        rgba(255, 212, 59, 0.06) 24px,
+        transparent 24px,
+        transparent 64px
+      ) !important;
+    background-size: 14px 14px, 100% 100% !important;
+  }
+
+  /* Crisp comic-ink cards with hard offset drop shadows */
+  .card {
+    background: var(--ez-cream) !important;
+    border: 2.5px solid var(--ez-ink) !important;
+    border-radius: 20px !important;
+    box-shadow: 4px 4px 0 rgba(43, 33, 24, 0.90) !important;
+  }
+
+  /* Bold Persona-style header strip */
+  header.card {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(118deg, #fffdf7 0%, #fffdf7 66%, #ffeb99 66.2%, #ffd43b 100%) !important;
+    border-width: 3px !important;
+    box-shadow: 5px 5px 0 var(--ez-ink) !important;
+  }
+
+  /* Slanted calendar-stamp day badge (Persona calendar vibe!) */
+  #globalDayBadge {
+    background: var(--ez-ink) !important;
+    color: var(--ez-sun) !important;
+    border: 2px solid var(--ez-ink) !important;
+    border-radius: 6px !important;
+    transform: skewX(-10deg) rotate(-1deg);
+    box-shadow: 2px 2px 0 var(--ez-coral);
+    padding: 2px 10px !important;
+    letter-spacing: 0.03em;
+  }
+
+  /* Permit goal cutout pill */
+  #globalPermitPill {
+    background: #ffffff !important;
+    border: 2px solid var(--ez-ink) !important;
+    border-radius: 8px !important;
+    transform: skewX(-8deg);
+    box-shadow: 3px 3px 0 var(--ez-mint) !important;
+  }
+  #globalPermitPill:hover {
+    transform: skewX(-8deg) translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ez-coral) !important;
+  }
+
+  /* Slanted pop section titles inside tabs */
+  section h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ez-sun);
+    color: var(--ez-ink);
+    border: 2.5px solid var(--ez-ink);
+    border-radius: 8px;
+    padding: 3px 12px;
+    transform: skewX(-8deg) rotate(-0.8deg);
+    box-shadow: 3px 3px 0 var(--ez-ink);
+    letter-spacing: 0.02em;
+  }
+
+  /* Tactile sticker buttons with hard press-down physics */
+  .btn-primary, .btn-sun, .btn-ghost {
+    border: 2.5px solid var(--ez-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 3px 3px 0 var(--ez-ink) !important;
+    transition: transform 0.1s cubic-bezier(.22,1.28,.45,1), box-shadow 0.1s ease, filter 0.1s ease !important;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0 rgba(43, 33, 24, 0.45);
+  }
+  .btn-sun {
+    background: linear-gradient(135deg, #ffe066 0%, #fab005 100%) !important;
+    color: var(--ez-ink) !important;
+  }
+  .btn-ghost {
+    background: #ffffff !important;
+    color: var(--ez-ink) !important;
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-sun:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled) {
+    transform: translate(-1px, -1px) rotate(-0.8deg);
+    box-shadow: 4px 4px 0 var(--ez-ink) !important;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-sun:active:not(:disabled),
+  .btn-ghost:active:not(:disabled) {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0 var(--ez-ink) !important;
+  }
+  #openDataBtn {
+    background: linear-gradient(135deg, #74c0fc 0%, #339af0 100%) !important;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0 rgba(43, 33, 24, 0.4);
+  }
+
+  /* Biome frame + slanted sticker badge */
+  .zoo-meadow {
+    border: 3px solid var(--ez-ink) !important;
+    border-radius: 18px !important;
+    box-shadow: 4px 4px 0 var(--ez-ink) !important;
+  }
+  .zoo-biome-badge {
+    background: var(--ez-ink) !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 6px !important;
+    transform: skewX(-9deg);
+    box-shadow: 3px 3px 0 rgba(255, 212, 59, 0.95) !important;
+    letter-spacing: 0.02em;
+  }
+  .zoo-meadow[data-biome="night"] .zoo-biome-badge {
+    background: #fef08a !important;
+    color: #2b2118 !important;
+    border-color: #2b2118 !important;
+    box-shadow: 3px 3px 0 #a855f7 !important;
+  }
+
+  /* Animal cards: crisp sticker border & pop hover */
+  .zoo-slot-card {
+    border: 2.5px solid var(--ez-ink) !important;
+    border-radius: 14px !important;
+    box-shadow: 3px 3px 0 rgba(43, 33, 24, 0.85) !important;
+    transition: transform 0.14s cubic-bezier(.22,1.28,.45,1), box-shadow 0.14s ease !important;
+  }
+  .zoo-slot-card:hover {
+    transform: translate(-1.5px, -2px) rotate(-1deg);
+    box-shadow: 5px 5px 0 var(--ez-ink) !important;
+  }
+  .zoo-slot-scrim {
+    background: linear-gradient(172deg, rgba(43,33,24,0) 0%, rgba(43,33,24,0.82) 55%, rgba(43,33,24,0.95) 100%) !important;
+    border-radius: 0 0 11px 11px !important;
+  }
+
+  /* Collapsible attribute bonus row */
+  #zooAttrBonusPanel {
+    background: #fff !important;
+    border: 2px solid var(--ez-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 2.5px 2.5px 0 rgba(43, 33, 24, 0.8) !important;
+  }
+
+  /* Floating Persona-inspired bottom dock nav */
+  #dockNav, .dock-nav, nav.fixed {
+    border-top: 3px solid var(--ez-ink) !important;
+    background: rgba(255, 250, 240, 0.96) !important;
+    box-shadow: 0 -4px 0 rgba(43, 33, 24, 0.12) !important;
+  }
+  .nav-tab.active, .dock-btn.active {
+    background: var(--ez-sun) !important;
+    color: var(--ez-ink) !important;
+    border: 2.5px solid var(--ez-ink) !important;
+    border-radius: 12px !important;
+    transform: translateY(-4px) rotate(-2deg) !important;
+    box-shadow: 3px 3px 0 var(--ez-ink) !important;
+  }
+
+  /* Modals with snappy spring pop-in */
+  @keyframes ezPopZineIn {
+    0% { opacity: 0; transform: scale(0.92) translateY(10px) rotate(-1deg); }
+    100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+  }
+  .modal-backdrop:not(.hidden) > .card,
+  #clearModal:not(.hidden) > .clear-card {
+    animation: ezPopZineIn 0.24s cubic-bezier(.22, 1.32, .45, 1) forwards;
+    border: 3px solid var(--ez-ink) !important;
+    box-shadow: 6px 6px 0 var(--ez-ink) !important;
+  }
+
+  /* Rarity badges pop harder */
+  .rarity-N, .rarity-R, .rarity-SR, .rarity-SSR {
+    border: 1.5px solid var(--ez-ink) !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.02em;
+  }
+  .rarity-SSR {
+    background: linear-gradient(135deg, #ffe066 0%, #ff922b 100%) !important;
+    color: #2b2118 !important;
+  }
+  .rarity-SR {
+    background: linear-gradient(135deg, #e599f7 0%, #cc5de8 100%) !important;
+    color: #ffffff !important;
+  }
+  .rarity-R {
+    background: linear-gradient(135deg, #74c0fc 0%, #339af0 100%) !important;
+    color: #ffffff !important;
+  }
+
 </style>
 </head>
 <body class="pb-14" data-scene="zoo">
