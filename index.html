@@ -1307,6 +1307,7 @@
       </div>
       <button id="bgmToggleBtn" class="btn-ghost px-2.5 py-1.5 text-xs" title="BGM ON/OFF">🎵 ON</button>
       <button id="muteBtn" class="btn-ghost px-2.5 py-1.5 text-xs" title="効果音 ON/OFF">🔊 SE</button>
+      <button id="openDataBtn" class="btn-ghost px-2.5 py-1.5 text-xs font-extrabold text-sky-800 border-sky-300 bg-sky-50 hover:bg-sky-100" title="日別売上データベース" aria-label="データ">📊 データ</button>
       <button id="audioPanelBtn" class="btn-ghost px-2 py-1.5 text-xs" title="音量・曲設定">🎚️</button>
       <button id="openTitleBtn" class="btn-ghost px-2 py-1.5 text-xs" title="タイトル画面へ" aria-label="タイトル">🏠</button>
       <button id="resetBtn" class="btn-ghost px-2 py-1.5 text-xs text-rose-600" title="データ初期化" aria-label="初期化">↺</button>
@@ -1338,9 +1339,9 @@
 
   <!-- Tap multiplier toolbar -->
   <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-    <div class="text-[11px] font-bold text-stone-600" id="globalProgressLabel">発見：0 / 300種・0 / 1,500形態・遺伝子：0種</div>
+    <div class="flex flex-wrap items-center gap-1.5"><span id="globalDayBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-extrabold shrink-0">📅 1日目</span><div class="text-[11px] font-bold text-stone-600" id="globalProgressLabel">発見：0 / 300種・0 / 1,500形態・遺伝子：0種</div></div>
     <button type="button" id="globalPermitPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-amber-300 text-stone-800 text-[10px] font-extrabold shadow-sm hover:bg-amber-50 transition cursor-pointer" title="クリックで配合タブへ移動">
-      <span id="globalPermitText">🎯 🥈 上位配合 許可証：0 / 1,500万円</span>
+      <span id="globalPermitText">🎯 🥈 上位配合 許可証：0 / 1億円</span>
       <span class="w-12 h-1.5 bg-stone-200 rounded-full overflow-hidden shrink-0"><span id="globalPermitBar" class="block h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-fuchsia-500 transition-all duration-300" style="width:0%"></span></span>
     </button>
   </div>
@@ -1787,6 +1788,38 @@
 
 
 <!-- Grand Clear Result Modal -->
+<div id="dataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+  <div class="card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden p-4 sm:p-5 gap-3">
+    <div class="flex items-center justify-between gap-2 border-b border-stone-200 pb-2.5 shrink-0">
+      <div>
+        <h2 id="dataModalTitle" class="font-extrabold text-base text-stone-800">📊 動物園データベース</h2>
+        <p class="text-[11px] font-bold text-stone-500">5分＝1日として、日毎の総売上と動物別売上ランキングを記録しています</p>
+      </div>
+      <button id="closeDataModalBtn" type="button" class="btn-ghost px-3 py-1.5 text-xs shrink-0">✕ 閉じる</button>
+    </div>
+    <div class="overflow-y-auto space-y-4 pr-1">
+      <div id="dataKpiRow" class="grid grid-cols-3 gap-2"></div>
+
+      <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/45 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm text-sky-950">📅 日毎の総売上</h3>
+          <span class="text-[10px] font-bold text-sky-800">新しい順（タップで下のランキングを切替）</span>
+        </div>
+        <div id="dataDailyList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/45 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm text-amber-950">🏆 日毎の売上ランキング</h3>
+          <select id="dataDaySelect" class="px-2.5 py-1 rounded-xl border-2 border-amber-300 bg-white text-xs font-extrabold text-stone-800"></select>
+        </div>
+        <div id="dataDaySummary" class="text-[11px] font-bold text-amber-900"></div>
+        <div id="dataDayRankList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="clearModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
   <div class="clear-card space-y-3">
     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold">
@@ -1804,6 +1837,11 @@
       <div class="text-center">
         <div class="text-[10px] font-bold text-stone-500">自己ベスト 5分収益</div>
         <div id="clearBest5mDisplay" class="text-sm sm:text-base font-extrabold text-emerald-700">¥0</div>
+      </div>
+      <div class="w-px h-8 bg-stone-200"></div>
+      <div class="text-center">
+        <div class="text-[10px] font-bold text-stone-500">クリアランク</div>
+        <div id="clearRankBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border mt-0.5">S 伝説の園長</div>
       </div>
     </div>
 
@@ -1927,6 +1965,8 @@
           if (!state.discovered || typeof state.discovered !== 'object') state.discovered = {};
           if (!state.zooStats || typeof state.zooStats !== 'object') state.zooStats = {};
           if (!state.fatigue || typeof state.fatigue !== 'object') state.fatigue = {};
+          if (!state.dailyStats || typeof state.dailyStats !== 'object') state.dailyStats = {};
+          if (!state.discoveredDay || typeof state.discoveredDay !== 'object') state.discoveredDay = {};
           if (!state.attrEvent || typeof state.attrEvent !== 'object') state.attrEvent = { attr: '', remainSec: ATTR_EVENT_DURATION };
           if (!state.tutorials || typeof state.tutorials !== 'object') state.tutorials = { egg: false, raiseFirst: false, goal300: false, fuse: false, glove: false, optimize: false };
         }
@@ -3039,11 +3079,154 @@
     const btn = document.getElementById('openClearResultBtn');
     if (btn) btn.classList.toggle('hidden', !state.dexCompleted);
   }
+  const GAME_DAY_SEC = 300; // 5分 = 1日
+  function getGameDay(sec) {
+    return Math.floor(Math.max(0, Number(sec) || 0) / GAME_DAY_SEC) + 1;
+  }
+  function renderGameDayBadge() {
+    const el = document.getElementById('globalDayBadge');
+    if (el) el.textContent = `📅 ${getGameDay(state.playTimeSec)}日目`;
+  }
+  // === Database: Daily Sales & Discovery Days ===
+  function ensureDailyStatsState() {
+    if (!state.dailyStats || typeof state.dailyStats !== 'object') state.dailyStats = {};
+    if (!state.discoveredDay || typeof state.discoveredDay !== 'object') state.discoveredDay = {};
+  }
+  function recordDailySale(day, sid, amount) {
+    if (!(amount > 0)) return;
+    ensureDailyStatsState();
+    const key = String(day);
+    if (!state.dailyStats[key] || typeof state.dailyStats[key] !== 'object') {
+      state.dailyStats[key] = { total: 0, bySpecies: {} };
+    }
+    const rec = state.dailyStats[key];
+    rec.total = (Number(rec.total) || 0) + amount;
+    if (!rec.bySpecies || typeof rec.bySpecies !== 'object') rec.bySpecies = {};
+    rec.bySpecies[sid] = (Number(rec.bySpecies[sid]) || 0) + amount;
+  }
+  let selectedDataDay = null;
+  function renderDataModal(dayOverride) {
+    ensureDailyStatsState();
+    const curDay = getGameDay(state.playTimeSec);
+    const kpiEl = document.getElementById('dataKpiRow');
+    const dailyEl = document.getElementById('dataDailyList');
+    const selEl = document.getElementById('dataDaySelect');
+    const sumEl = document.getElementById('dataDaySummary');
+    const rankEl = document.getElementById('dataDayRankList');
+    if (!kpiEl || !dailyEl || !selEl || !rankEl) return;
+
+    const dayKeys = Object.keys(state.dailyStats)
+      .map(k => Number(k))
+      .filter(n => Number.isFinite(n) && n >= 1)
+      .sort((a, b) => b - a);
+    if (!dayKeys.includes(curDay)) dayKeys.unshift(curDay);
+
+    let grandTotal = 0;
+    let bestDay = curDay;
+    let bestTotal = 0;
+    for (const d of dayKeys) {
+      const tot = Number((state.dailyStats[String(d)] || {}).total) || 0;
+      grandTotal += tot;
+      if (tot > bestTotal) { bestTotal = tot; bestDay = d; }
+    }
+
+    kpiEl.innerHTML = `
+      <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2 text-center">
+        <div class="text-[10px] font-bold text-emerald-700">現在の日数</div>
+        <div class="text-sm font-extrabold text-emerald-950">${curDay}日目</div>
+      </div>
+      <div class="rounded-xl bg-sky-50 border border-sky-200 p-2 text-center">
+        <div class="text-[10px] font-bold text-sky-700">記録上の総売上</div>
+        <div class="text-sm font-extrabold text-sky-950 tabular-nums">${formatCompactYen(grandTotal)}</div>
+      </div>
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-2 text-center">
+        <div class="text-[10px] font-bold text-amber-700">最高売上日</div>
+        <div class="text-sm font-extrabold text-amber-950">${bestTotal > 0 ? `${bestDay}日目 (${formatCompactYen(bestTotal)})` : '—'}</div>
+      </div>`;
+
+    if (dayOverride) selectedDataDay = Number(dayOverride);
+    if (!selectedDataDay || !dayKeys.includes(selectedDataDay)) selectedDataDay = dayKeys[0];
+
+    dailyEl.innerHTML = dayKeys.map(d => {
+      const tot = Math.floor(Number((state.dailyStats[String(d)] || {}).total) || 0);
+      const pct = bestTotal > 0 ? Math.max(2, Math.round((tot / bestTotal) * 100)) : 0;
+      const isSel = d === selectedDataDay;
+      const isBest = bestTotal > 0 && d === bestDay;
+      return `
+        <button type="button" data-action="select-data-day" data-day="${d}" class="w-full text-left rounded-xl border-2 ${isSel ? 'border-sky-500 bg-white shadow-sm' : 'border-stone-200 bg-white/80 hover:bg-white'} px-3 py-2 transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+            <span class="text-stone-800">${d}日目${d === curDay ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">本日</span>' : ''}${isBest ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">👑最高</span>' : ''}</span>
+            <span class="tabular-nums text-sky-900">¥${tot.toLocaleString('ja-JP')}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-stone-100 overflow-hidden mt-1.5">
+            <div class="h-full ${isBest ? 'bg-gradient-to-r from-amber-400 to-orange-500' : 'bg-sky-400'}" style="width:${tot > 0 ? pct : 0}%"></div>
+          </div>
+        </button>`;
+    }).join('');
+
+    selEl.innerHTML = dayKeys.map(d => `<option value="${d}" ${d === selectedDataDay ? 'selected' : ''}>${d}日目${d === curDay ? '（本日）' : ''}</option>`).join('');
+
+    const dayRec = state.dailyStats[String(selectedDataDay)] || { total: 0, bySpecies: {} };
+    const dayTot = Math.floor(Number(dayRec.total) || 0);
+    if (sumEl) sumEl.textContent = `${selectedDataDay}日目の総売上：¥${dayTot.toLocaleString('ja-JP')}`;
+
+    const rows = Object.entries(dayRec.bySpecies || {})
+      .map(([sid, earned]) => ({ sid, earned: Number(earned) || 0, sp: SPECIES_MAP[sid] }))
+      .filter(r => r.sp && r.earned > 0)
+      .sort((a, b) => b.earned - a.earned)
+      .slice(0, 10);
+
+    if (rows.length === 0) {
+      rankEl.innerHTML = `<div class="text-center text-xs font-bold text-stone-400 py-4 rounded-xl bg-white/70 border border-dashed border-amber-200">この日の売上データはまだありません</div>`;
+      return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    rankEl.innerHTML = rows.map((r, idx) => {
+      const share = dayTot > 0 ? Math.round((r.earned / dayTot) * 1000) / 10 : 0;
+      const thumb = (typeof FINAL_URLS !== 'undefined' && FINAL_URLS[r.sid])
+        ? `<img src="${FINAL_URLS[r.sid]}" alt="" class="w-9 h-9 object-contain rounded-lg bg-white border border-stone-200 shrink-0">`
+        : `<div class="w-9 h-9 rounded-lg bg-stone-100 flex items-center justify-center text-sm shrink-0">${r.sp.icon}</div>`;
+      return `
+        <div class="rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 flex items-center gap-2.5">
+          <div class="w-6 text-center shrink-0 font-extrabold text-xs">${idx < 3 ? medals[idx] : idx + 1}</div>
+          ${thumb}
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-stone-800 truncate">${r.sp.name} <span class="text-[9px] px-1 rounded rarity-${r.sp.rarity}">${r.sp.rarity}</span></div>
+            <div class="text-[10px] font-bold text-stone-500">${r.sp.icon} ${r.sp.cat} ・ シェア ${share}%</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-extrabold text-amber-800 tabular-nums">¥${Math.floor(r.earned).toLocaleString('ja-JP')}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+  function openDataModal() {
+    const modal = document.getElementById('dataModal');
+    if (!modal) return;
+    renderDataModal(getGameDay(state.playTimeSec));
+    modal.classList.remove('hidden');
+  }
+  function getClearRankInfo(day) {
+    const d = Math.max(1, Number(day) || 1);
+    if (d <= 30) return { rank: 'S', title: '伝説の園長',     cls: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 text-amber-950 border-amber-500 shadow-sm', desc: '30日目以内コンプ！' };
+    if (d <= 45) return { rank: 'A', title: '敏腕ブリーダー', cls: 'bg-sky-100 text-sky-900 border-sky-400', desc: '45日目以内コンプ！' };
+    if (d <= 60) return { rank: 'B', title: '人気動物園の主', cls: 'bg-emerald-100 text-emerald-900 border-emerald-400', desc: '60日目以内コンプ！' };
+    return { rank: 'C', title: 'のんびり園長', cls: 'bg-lime-100 text-lime-900 border-lime-400', desc: 'マイペースに完全制覇！' };
+  }
   function openClearModal() {
     const modal = document.getElementById('clearModal');
     if (!modal) return;
     const ct = state.clearTimeSec || state.playTimeSec || 0;
-    document.getElementById('clearTimeDisplay').textContent = formatPlayTime(ct);
+    const cDay = getGameDay(ct);
+    document.getElementById('clearTimeDisplay').textContent = `${formatPlayTime(ct)}（${cDay}日目）`;
+    const rInfo = getClearRankInfo(cDay);
+    const rBadge = document.getElementById('clearRankBadge');
+    if (rBadge) {
+      rBadge.textContent = `${rInfo.rank} ${rInfo.title}`;
+      rBadge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border mt-0.5 ${rInfo.cls}`;
+      rBadge.title = rInfo.desc;
+    }
     const b5 = Math.round(state.best5MinIncome || 0);
     const b5El = document.getElementById('clearBest5mDisplay');
     if (b5El) b5El.textContent = `¥${b5.toLocaleString('ja-JP')}`;
@@ -3095,7 +3278,11 @@
   }
 
   function addDiscovered(speciesId, stage) {
+    ensureDailyStatsState();
     const prev = state.discovered[speciesId] || 0;
+    if (stage > 0 && !state.discoveredDay[speciesId]) {
+      state.discoveredDay[speciesId] = getGameDay(state.playTimeSec);
+    }
     if (stage > prev) {
       state.discovered[speciesId] = stage;
       checkDexComplete();
@@ -3316,6 +3503,7 @@
     const discSpecies = Object.keys(state.discovered).length;
     const discForms = Object.values(state.discovered).reduce((a, b) => a + b, 0);
     const geneKinds = Object.values(state.genes || {}).filter(v => v > 0).length;
+    renderGameDayBadge();
     document.getElementById('globalProgressLabel').textContent = `発見：${discSpecies} / ${SPECIES.length}種・${discForms} / ${SPECIES.length * 5}形態・所持遺伝子：${geneKinds}種`;
     const nbEgg = document.getElementById('navBadgeEgg');
     if (nbEgg) nbEgg.classList.toggle('hidden', !(state.eggReady && getRemainingInitialIds().length > 0));
@@ -3738,10 +3926,10 @@
   // === Fusion Permits (5-min rolling income permanent unlocks) ===
   const PERMIT_WINDOW_SEC = 300;
   const PERMIT_CONFIG = [
-    { key: 'upper',   source: '上位配合', rarity: 'R',   label: '上位配合 許可証',   icon: '🥈', target: 15000000 },
-    { key: 'legend',  source: '伝説配合', rarity: 'SR',  label: '伝説配合 許可証',   icon: '🥇', target: 300000000 },
-    { key: 'myth',    source: '幻配合',   rarity: 'SSR', label: '幻配合 許可証',     icon: '👑', target: 5000000000 },
-    { key: 'eternal', source: '特別解放', rarity: 'SSR', label: 'エターナルの遺伝子', icon: '♾️', target: 50000000000, grantSpeciesId: '300' }
+    { key: 'upper',   source: '上位配合', rarity: 'R',   label: '上位配合 許可証',   icon: '🥈', target: 100000000 },
+    { key: 'legend',  source: '伝説配合', rarity: 'SR',  label: '伝説配合 許可証',   icon: '🥇', target: 2000000000 },
+    { key: 'myth',    source: '幻配合',   rarity: 'SSR', label: '幻配合 許可証',     icon: '👑', target: 25000000000 },
+    { key: 'eternal', source: '特別解放', rarity: 'SSR', label: 'エターナルの遺伝子', icon: '♾️', target: 500000000000, grantSpeciesId: '300' }
   ];
   function ensurePermitState() {
     if (!state.permits || typeof state.permits !== 'object') {
@@ -4218,7 +4406,7 @@
             </div>
             <div class="zoo-slot-scrim">
               <div class="zoo-slot-text text-[12px] font-extrabold text-white truncate leading-tight">${displayName}</div>
-              <div class="zoo-slot-text text-[10px] font-bold ${discovered ? 'text-amber-200' : 'text-stone-300'} leading-tight mt-0.5">${discovered ? `第${maxSt}/5` : '未発見'} ・ ${displayInc}</div>
+              <div class="zoo-slot-text text-[10px] font-bold ${discovered ? 'text-amber-200' : 'text-stone-300'} leading-tight mt-0.5">${discovered ? `第${maxSt}/5${state.discoveredDay && state.discoveredDay[sp.id] ? `・${state.discoveredDay[sp.id]}日目` : ''}` : '未発見'} ・ ${displayInc}</div>
             </div>
           </button>
           ${actionBar}
@@ -4304,6 +4492,7 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded rarity-${sp.rarity}">${sp.rarity}</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-600">${sp.icon} ${sp.cat}</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800">🧬 所持 ${gOwned}個</span>
+            ${isDiscovered ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">📅 ${state.discoveredDay && state.discoveredDay[sp.id] ? `${state.discoveredDay[sp.id]}日目発見` : '発見日未記録'}</span>` : ''}
           </div>
           <h3 class="text-lg font-extrabold">${isDiscovered ? sp.name : '？？？'}</h3>
           ${parentInfo}
@@ -4771,6 +4960,7 @@
     else if (action === 'craft-gene') { craftGeneRecipe(btn.dataset.id, btn.dataset.recipeIdx !== undefined ? Number(btn.dataset.recipeIdx) : -1); }
     else if (action === 'buy-upgrade') { buyUpgrade(btn.dataset.id); }
     else if (action === 'buy-attr-facility') { buyAttrFacility(btn.dataset.attr); }
+    else if (action === 'select-data-day') { renderDataModal(Number(btn.dataset.day)); }
     else if (action === 'buy-decor') { buyDecor(btn.dataset.id); }
     else if (action === 'buy-item') { buyItem(btn.dataset.id); }
     else if (action === 'exchange-essence') { exchangeEssence(Number(btn.dataset.times) || 1); }
@@ -4781,6 +4971,10 @@
   document.getElementById('tutorialModal').addEventListener('click', (e) => { if (e.target.id === 'tutorialModal') closeTutorialModal(false); });
   document.getElementById('titleStartBtn').addEventListener('click', closeTitleScreen);
   document.getElementById('openTitleBtn').addEventListener('click', openTitleScreen);
+  document.getElementById('openDataBtn')?.addEventListener('click', openDataModal);
+  document.getElementById('closeDataModalBtn')?.addEventListener('click', () => document.getElementById('dataModal')?.classList.add('hidden'));
+  document.getElementById('dataModal')?.addEventListener('click', (e) => { if (e.target.id === 'dataModal') e.target.classList.add('hidden'); });
+  document.getElementById('dataDaySelect')?.addEventListener('change', (e) => renderDataModal(Number(e.target.value)));
   document.getElementById('titleNewBtn').addEventListener('click', () => {
     state = {
       money: 0, eggTaps: 0, eggReady: true, nextUid: 1,
@@ -4788,6 +4982,8 @@
       attrEvent: { attr: pickRandomAttr(''), remainSec: ATTR_EVENT_DURATION },
       zooStats: {},
       fatigue: {},
+      dailyStats: {},
+      discoveredDay: {},
       shop: { gloveLv: 0, gateLv: 0, autoLv: 0, decors: [], buys: {}, attrFacilities: {} },
       tutorials: { egg: false, raiseFirst: false, goal300: false, fuse: false, glove: false, optimize: false },
       muted: state.muted
@@ -4811,7 +5007,8 @@
     const lines = [
       '🎉 𝐂𝐨𝐧𝐠𝐫𝐚𝐭𝐮𝐥𝐚𝐭𝐢𝐨𝐧𝐬！',
       '「EZ 〜Evolution Zoo〜」全300種・1,500形態 図鑑コンプリート！',
-      `⏱ クリアタイム：${formatPlayTime(state.clearTimeSec || state.playTimeSec || 0)}`,
+      `⏱ クリアタイム：${formatPlayTime(state.clearTimeSec || state.playTimeSec || 0)}（${getGameDay(state.clearTimeSec || state.playTimeSec || 0)}日目）`,
+      (() => { const r = getClearRankInfo(getGameDay(state.clearTimeSec || state.playTimeSec || 0)); return `🏅 クリアランク：${r.rank}（${r.title}）`; })(),
       ...top3.map((r, i) => `${['🥇','🥈','🥉'][i]} ${r.sp.stages[4]}（${formatPlayTime(r.placedSec)}）`)
     ];
     try {
@@ -4839,7 +5036,10 @@
   tickTimer = setInterval(() => {
     if (!isGameActiveForIncome()) return;
     ensureAttrEventState();
+    const prevDay = getGameDay(state.playTimeSec);
     state.playTimeSec = (state.playTimeSec || 0) + 1;
+    const nextDay = getGameDay(state.playTimeSec);
+    if (nextDay > prevDay) { renderGameDayBadge(); }
     let dirty = false;
     let attrRotated = false;
 
@@ -4862,6 +5062,7 @@
       fRec.restSec = 0;
       state.zooStats[sid].placedSec += 1;
       state.zooStats[sid].earned += unitInc;
+      recordDailySale(nextDay, sid, unitInc);
       totalEarnedThisTick += unitInc;
       dirty = true;
     }
@@ -4884,6 +5085,8 @@
       renderPermitPanel();
     }
     renderGlobalPermitPill();
+    const dmOpen = document.getElementById('dataModal');
+    if (dmOpen && !dmOpen.classList.contains('hidden')) renderDataModal();
 
     // 2) 5-minute random attribute bonus countdown
     state.attrEvent.remainSec -= 1;
