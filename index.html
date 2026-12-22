@@ -1475,7 +1475,7 @@
     position: fixed;
     right: 10px;
     top: 50%;
-    top: 50dvh;
+    top: 50svh;
     bottom: auto;
     transform: translateY(-50%);
     z-index: 45;
@@ -1569,7 +1569,7 @@
     position: fixed;
     right: 74px;
     top: 50%;
-    top: 50dvh;
+    top: 50svh;
     bottom: auto;
     transform: translateY(-50%);
     width: min(306px, calc(100vw - 28px));
@@ -1801,6 +1801,56 @@
     text-overflow: ellipsis;
     pointer-events: none;
     letter-spacing: 0.01em;
+  }
+
+
+  /* === EZ Assistant v28: Viewport-Safe Bubble Width + Zero-Jitter Scroll Lock === */
+  #ezAssistFab {
+    position: fixed !important;
+    right: 10px !important;
+    top: 50% !important;
+    top: 50svh !important;
+    bottom: auto !important;
+    transform: translate3d(0, -50%, 0) !important;
+    -webkit-transform: translate3d(0, -50%, 0) !important;
+    will-change: transform !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    transition: box-shadow 0.16s ease !important;
+    width: 54px !important;
+    height: 54px !important;
+  }
+  #ezAssistFab:hover {
+    transform: translate3d(-2px, -50%, 0) scale(1.05) !important;
+    -webkit-transform: translate3d(-2px, -50%, 0) scale(1.05) !important;
+  }
+  #ezAssistFab:active {
+    transform: translate3d(1px, -50%, 0) scale(0.95) !important;
+    -webkit-transform: translate3d(1px, -50%, 0) scale(0.95) !important;
+  }
+  #ezAssistBubble {
+    position: fixed !important;
+    right: 72px !important;
+    top: 50% !important;
+    top: 50svh !important;
+    bottom: auto !important;
+    width: min(296px, calc(100vw - 84px)) !important;
+    max-width: calc(100vw - 84px) !important;
+    max-height: calc(100svh - 140px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    transform: translate3d(0, -50%, 0) !important;
+    -webkit-transform: translate3d(0, -50%, 0) !important;
+    will-change: transform !important;
+    transform-origin: center right !important;
+    word-break: break-word !important;
+  }
+  .ez-assist-name-pill {
+    max-width: 118px !important;
+  }
+  @keyframes ezAssistPopSide {
+    from { opacity: 0; transform: translate3d(8px, -50%, 0) scale(0.92); }
+    to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); }
   }
 
 </style>
@@ -2297,13 +2347,13 @@
 </nav>
 
 <!-- EZ Assistant (Oshi Icon FAB + Speech Bubble) -->
-<button type="button" id="ezAssistFab" aria-label="アドバイスを見る" style="position:fixed;right:10px;top:50%;top:50dvh;bottom:auto;transform:translateY(-50%);z-index:45;">
+<button type="button" id="ezAssistFab" aria-label="アドバイスを見る" style="position:fixed;right:10px;top:50%;top:50svh;bottom:auto;transform:translate3d(0,-50%,0);z-index:45;">
   <span id="ezAssistFabAvatar" class="ez-assist-fab-avatar">💡</span>
   <span id="ezAssistBulbChip" class="ez-assist-bulb hidden">💡</span>
   <span id="ezAssistDot" class="ez-assist-dot hidden">!</span>
   <span id="ezAssistFabName">飼育員</span>
 </button>
-<div id="ezAssistBubble" class="hidden" role="dialog" aria-live="polite" aria-label="アシスタント" style="position:fixed;right:74px;top:50%;top:50dvh;bottom:auto;transform:translateY(-50%);z-index:46;">
+<div id="ezAssistBubble" class="hidden" role="dialog" aria-live="polite" aria-label="アシスタント" style="position:fixed;right:72px;top:50%;top:50svh;bottom:auto;width:min(296px,calc(100vw - 84px));max-width:calc(100vw - 84px);transform:translate3d(0,-50%,0);box-sizing:border-box;z-index:46;">
   <div class="ez-assist-head">
     <div style="display:flex;align-items:center;gap:6px;min-width:0;">
       <span class="ez-assist-name-pill"><span id="ezAssistName">飼育員メモ</span></span>
