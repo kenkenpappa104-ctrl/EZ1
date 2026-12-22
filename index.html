@@ -1734,6 +1734,69 @@
     text-align: center;
   }
 
+
+  /* === EZ Assistant v24: Always-visible Vertical Center-Right Position === */
+  #ezAssistFab {
+    right: 10px !important;
+    bottom: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 54px !important;
+    height: 54px !important;
+  }
+  #ezAssistFab:hover {
+    transform: translate(-2px, -50%) scale(1.06) !important;
+  }
+  #ezAssistFab:active {
+    transform: translate(1px, -50%) scale(0.95) !important;
+  }
+  #ezAssistBubble {
+    right: 74px !important;
+    bottom: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    transform-origin: center right !important;
+    animation: ezAssistPopSide 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  #ezAssistBubble::after {
+    right: -10px !important;
+    bottom: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) rotate(-45deg) !important;
+    border-right: 3px solid var(--ez-ink, #2b2118) !important;
+    border-bottom: 3px solid var(--ez-ink, #2b2118) !important;
+    border-left: none !important;
+    border-top: none !important;
+  }
+  @keyframes ezAssistPopSide {
+    from { opacity: 0; transform: translate(10px, -50%) scale(0.88); }
+    to { opacity: 1; transform: translate(0, -50%) scale(1); }
+  }
+
+
+  /* === EZ Assistant v25: Character Nameplate Pill under Center-Right FAB === */
+  #ezAssistFabName {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    transform: translateX(-50%) skewX(-8deg);
+    background: var(--ez-ink, #2b2118);
+    color: #ffe066;
+    border: 1.5px solid #fffdf7;
+    box-shadow: 2px 2px 0 rgba(43, 33, 24, 0.35);
+    font-size: 9.5px;
+    font-weight: 900;
+    line-height: 1.25;
+    padding: 1px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    letter-spacing: 0.01em;
+  }
+
 </style>
 </head>
 <body class="pb-14" data-scene="zoo">
@@ -2232,6 +2295,7 @@
   <span id="ezAssistFabAvatar" class="ez-assist-fab-avatar">💡</span>
   <span id="ezAssistBulbChip" class="ez-assist-bulb hidden">💡</span>
   <span id="ezAssistDot" class="ez-assist-dot hidden">!</span>
+  <span id="ezAssistFabName">飼育員</span>
 </button>
 <div id="ezAssistBubble" class="hidden" role="dialog" aria-live="polite" aria-label="アシスタント">
   <div class="ez-assist-head">
@@ -5761,6 +5825,7 @@
     const fabAvatar = document.getElementById('ezAssistFabAvatar');
     const bulbChip = document.getElementById('ezAssistBulbChip');
     const dot = document.getElementById('ezAssistDot');
+    const fabNameEl = document.getElementById('ezAssistFabName');
     const bubble = document.getElementById('ezAssistBubble');
     const nameEl = document.getElementById('ezAssistName');
     const tagEl = document.getElementById('ezAssistTag');
@@ -5791,7 +5856,8 @@
       const sp = SPECIES_MAP[pet.speciesId];
       if (!sp) return '';
       const st = Math.max(1, Math.min(5, getStage(pet.taps)));
-      return (sp.stages && sp.stages[st - 1]) || sp.name;
+      const raw = (sp.stages && sp.stages[st - 1]) || sp.name;
+      return String(raw).replace(/（第\d+段階）/g, '').replace(/\s*\(St\.\d+\)/g, '').trim() || sp.name;
     }
 
     function renderOshiVisuals() {
@@ -5807,13 +5873,16 @@
         fabAvatar.innerHTML = html;
         portraitEl.innerHTML = html;
         bulbChip.classList.remove('hidden');
-        nameEl.textContent = getDisplayPetName(oshi);
+        const oshiName = getDisplayPetName(oshi);
+        nameEl.textContent = oshiName;
+        if (fabNameEl) fabNameEl.textContent = oshiName;
         hintEl.classList.add('hidden');
       } else {
         fabAvatar.innerHTML = '<span style="font-size:24px;line-height:1;">💡</span>';
         portraitEl.innerHTML = '<span style="font-size:24px;line-height:1;">💡</span>';
         bulbChip.classList.add('hidden');
-        nameEl.textContent = en ? 'Keeper Tip' : '飼育員メモ';
+        nameEl.textContent = en ? 'Keeper' : '飼育員';
+        if (fabNameEl) fabNameEl.textContent = en ? 'Keeper' : '飼育員';
         hintEl.textContent = en
           ? 'Tip: Set an Oshi animal to display them here!'
           : '※ 動物を「推し」にするとアイコンがここに登場するよ！';
@@ -5822,24 +5891,221 @@
       fab.setAttribute('aria-label', en ? 'Show next-step tip' : '次のおすすめを見る');
     }
 
+    const EZ_PERSONA_MAP = {"忠実": "polite", "忠義": "polite", "礼儀正しい": "polite", "誠実": "polite", "公正": "polite", "紳士的": "polite", "優雅": "polite", "気品ある": "polite", "気品たっぷり": "polite", "きれい好き": "polite", "働き者": "polite", "博識": "polite", "頭脳派": "polite", "聞き上手": "polite", "守護者": "polite", "ツンデレ": "tsundere", "負けず嫌い": "tsundere", "気まぐれ": "tsundere", "孤高": "tsundere", "目立ちたがり": "tsundere", "いたずら好き": "tsundere", "元気いっぱい": "genki", "陽気": "genki", "にぎやか": "genki", "ごきげん": "genki", "スマイル": "genki", "おしゃべり": "genki", "活発": "genki", "やんちゃ": "genki", "フレンドリー": "genki", "社交的": "genki", "群れ好き": "genki", "愛嬌たっぷり": "genki", "好奇心旺盛": "genki", "スピード狂": "genki", "俊敏": "genki", "敏捷": "genki", "身軽": "genki", "軽快": "genki", "ド派手": "genki", "華やか": "genki", "おしゃれ": "genki", "情熱": "genki", "情熱的": "genki", "食いしん坊": "genki", "おっとり": "relaxed", "おとなしい": "relaxed", "のんびり": "relaxed", "ふわふわ": "relaxed", "甘えん坊": "relaxed", "マイペース": "relaxed", "超マイペース": "relaxed", "スロー": "relaxed", "寝ぼすけ": "relaxed", "眠り姫": "relaxed", "夢見心地": "relaxed", "とぼけ屋": "relaxed", "やさしい": "relaxed", "優しい": "relaxed", "優しい力持ち": "relaxed", "温厚": "relaxed", "穏やか": "relaxed", "慈愛": "relaxed", "慈愛深い": "relaxed", "包容力": "relaxed", "家族思い": "relaxed", "平和主義": "relaxed", "無垢": "relaxed", "恥ずかしがり屋": "relaxed", "照れ屋": "relaxed", "繊細": "relaxed", "儚い": "relaxed", "ロマンチスト": "relaxed", "クール": "cool", "ストイック": "cool", "無口な守護者": "cool", "静か": "cool", "静かなる力": "cool", "鋭い": "cool", "賢い": "cool", "用心深い": "cool", "警戒心強め": "cool", "ミステリアス": "cool", "神秘的": "cool", "器用": "cool", "自由": "cool", "自由奔放": "cool", "まっすぐ": "cool", "頼もしい": "cool", "どっしり": "cool", "不動": "cool", "王者の風格": "royal", "堂々": "royal", "堂々たる王者": "royal", "威厳": "royal", "威厳ある": "royal", "誇り高い": "royal", "気高い": "royal", "神聖": "royal", "清らか": "royal", "象徴": "royal", "壮大": "royal", "雄大": "royal", "無限の愛": "royal", "古の知恵": "royal", "長寿の知恵": "royal", "豪快": "brave", "ワイルド": "brave", "勇敢": "brave", "勇ましい": "brave", "凛々しい": "brave", "騎士道精神": "brave", "不屈": "brave", "度胸がある": "brave"};
+
+    function getAssistTone() {
+      const oshi = getOshiPet();
+      if (!oshi) return 'keeper';
+      const sp = SPECIES_MAP[oshi.speciesId];
+      if (!sp || !sp.personality) return 'keeper';
+      return EZ_PERSONA_MAP[sp.personality] || 'keeper';
+    }
+
+    function voiceText(tone, key, vars, en) {
+      const v = vars || {};
+      const ja = {
+        egg: {
+          keeper: `卵が割れて孵化できるよ！新しい仲間に会いに行こう！`,
+          genki: `わーい！卵が割れるよっ！新しいお友だちに会いに行こー！`,
+          polite: `ご報告です！卵が孵化できる状態ですよ。お迎えに参りましょう！`,
+          tsundere: `べ、別に急かしてるわけじゃないけど、卵が孵化待ちなんだからね！`,
+          relaxed: `わぁ…卵がもうすぐ生まれるみたいだね〜。ゆっくり迎えよう♪`,
+          cool: `…卵の孵化準備が完了している。見に行くといい。`,
+          royal: `おお、新たな命が孵る時じゃ！さっそく迎え入れるがよい！`,
+          brave: `よしっ！卵が孵化寸前だぜ！新しい相棒を迎えに行こう！`,
+        },
+        fuse: {
+          keeper: `今の遺伝子だけで未発見の動物が ${v.n}体 配合できるよ！`,
+          genki: `すごいっ！今の遺伝子だけで未発見の子が ${v.n}体 も配合できちゃうよ〜！`,
+          polite: `現在お持ちの遺伝子で、未発見の動物が ${v.n}体 配合できますよ！`,
+          tsundere: `ふふん、未発見の子が ${v.n}体 も配合できるんだから。感謝しなさいよね！`,
+          relaxed: `ねぇねぇ、今の遺伝子で未発見の子が ${v.n}体 配合できるみたい〜。`,
+          cool: `…手持ちの遺伝子で未発見の個体を ${v.n}体 配合できる。好機だ。`,
+          royal: `見事じゃ！未発見なる者 ${v.n}体 が配合を待っておるぞ！`,
+          brave: `今がチャンスだぜ！未発見の仲間が ${v.n}体 も配合できるぞ！`,
+        },
+        facility: {
+          keeper: `今の×5対象「${v.attr}」の設備が ¥${v.cost} で Lv.${v.lv} に強化できるよ！`,
+          genki: `今の×5「${v.attr}」の設備、¥${v.cost} で Lv.${v.lv} にパワーアップできるよっ！`,
+          polite: `×5対象の「${v.attr}」設備が ¥${v.cost} で Lv.${v.lv} に強化可能でございます。`,
+          tsundere: `「${v.attr}」が×5中なんだから、¥${v.cost} で Lv.${v.lv} にしとけばいいんじゃない？`,
+          relaxed: `「${v.attr}」の設備、¥${v.cost} で Lv.${v.lv} にできるみたいだよ〜。`,
+          cool: `…×5対象「${v.attr}」の設備が ¥${v.cost} で Lv.${v.lv} になる。効率的だ。`,
+          royal: `「${v.attr}」の栄華を高める時ぞ！¥${v.cost} で Lv.${v.lv} にせよ！`,
+          brave: `今の×5「${v.attr}」設備を ¥${v.cost} で Lv.${v.lv} にブチ上げようぜ！`,
+        },
+        tired: {
+          keeper: `園内に少し飽きてきた子が ${v.n}体 いるよ。おまかせ配置で元気な子と交代しよう！`,
+          genki: `ちょっとお疲れの子が ${v.n}体 いるみたい！おまかせ配置で元気いっぱい交代しよっ！`,
+          polite: `少しお疲れの動物が ${v.n}体 おります。おまかせ配置で交代いたしましょうか。`,
+          tsundere: `べ、別に心配してるわけじゃないけど ${v.n}体 が飽きてるみたいよ。交代したら？`,
+          relaxed: `ふぁぁ… ${v.n}体 の子がちょっと眠そうだね〜。ベンチで休ませてあげよっか。`,
+          cool: `…配置中の ${v.n}体 に疲労が見える。おまかせ配置で入れ替えておけ。`,
+          royal: `休むこともまた務めじゃ。${v.n}体 をねぎらい、新たな者を立たせるがよい。`,
+          brave: `${v.n}体 がちょっとバテてるぜ！元気な奴と交代させてやろう！`,
+        },
+        bench: {
+          keeper: `ベンチに今の×5対象「${v.attr}」で注目+50%が狙える子が ${v.n}体 待機してるよ！`,
+          genki: `ベンチに×5「${v.attr}」で注目+50%のスター候補が ${v.n}体 もいるよ〜！`,
+          polite: `×5対象「${v.attr}」で注目+50%が見込める子が、ベンチに ${v.n}体 お待ちですよ。`,
+          tsundere: `ベンチに「${v.attr}」の注目候補が ${v.n}体 もいるんだから、出しなさいよね！`,
+          relaxed: `ベンチで「${v.attr}」の子が ${v.n}体 、出番をのんびり待ってるよ〜♪`,
+          cool: `…ベンチに×5「${v.attr}」で+50%の戦力が ${v.n}体 控えている。`,
+          royal: `控えておる「${v.attr}」の精鋭 ${v.n}体 を今こそ舞台へ上げるのだ！`,
+          brave: `ベンチに×5「${v.attr}」の切り札が ${v.n}体 も待機中だぜ！出撃だ！`,
+        },
+        raise: {
+          keeper: `育成中の ${v.name} は第${v.st}段階だよ。最終形態まで育てて収入と遺伝子を伸ばそう！`,
+          genki: `${v.name} は第${v.st}段階だよっ！いっぱいなでて最終形態をめざそー！`,
+          polite: `${v.name} 様は現在第${v.st}段階です。最終形態まで丁寧にお世話を続けましょう。`,
+          tsundere: `${v.name} は第${v.st}段階ね。ちゃんと最後まで育ててあげるんだからね！`,
+          relaxed: `${v.name} 、今第${v.st}段階だね〜。まったりなでなでしてあげよ♪`,
+          cool: `…${v.name} は第${v.st}段階だ。最終形態まで育成を進めるといい。`,
+          royal: `${v.name} は第${v.st}段階じゃ。さらなる高みへと導くがよい！`,
+          brave: `${v.name} は今第${v.st}段階だぜ！ガンガン鍛えて最終形態にしよう！`,
+        },
+        newEgg: {
+          keeper: `¥${v.cost} で新しい初期卵が買えるよ！（残り ${v.n}種）`,
+          genki: `¥${v.cost} で新しい卵が買えちゃうよっ！あと ${v.n}種 どんな子かな〜！`,
+          polite: `ご資金に余裕がございます。¥${v.cost} で新しい卵（残り ${v.n}種）をお迎えできますよ。`,
+          tsundere: `お金余ってるみたいだし、¥${v.cost} で新しい卵でも買ったら？（残り ${v.n}種）`,
+          relaxed: `¥${v.cost} で新しい卵が買えるよ〜。のんびり孵化させてみる？（残り ${v.n}種）`,
+          cool: `…¥${v.cost} で未孵化の初期卵を購入できる。残りは ${v.n}種 だ。`,
+          royal: `国庫は豊かじゃ。¥${v.cost} にて新たな卵（残り ${v.n}種）を招き入れよ！`,
+          brave: `よしっ、¥${v.cost} で新しい卵を買って仲間を増やそうぜ！（残り ${v.n}種）`,
+        },
+        goal: {
+          keeper: `次の「${v.label}」まで5分売上あと ¥${v.rem}！×5属性の動物を並べて稼ごう。`,
+          genki: `次の「${v.label}」まであと ¥${v.rem} だよっ！×5の子を並べていっきに達成しよ〜！`,
+          polite: `次の「${v.label}」解放まで、あと ¥${v.rem} でございます。順調なペースですよ！`,
+          tsundere: `次の「${v.label}」まであと ¥${v.rem} なんでしょ？さっさと稼いで見せなさいよ！`,
+          relaxed: `次の「${v.label}」まであと ¥${v.rem} だね〜。焦らずぼちぼち集めよ♪`,
+          cool: `…「${v.label}」まであと ¥${v.rem}。×5編成を維持すればすぐ届く。`,
+          royal: `「${v.label}」まであと ¥${v.rem} じゃ。その調子で進むがよいぞ！`,
+          brave: `「${v.label}」まであと ¥${v.rem} だぜ！あとひと踏ん張りだ！`,
+        },
+        relax: {
+          keeper: `今のペースすごくいい感じ！データ画面で今日の売上TOP10をのぞいてみるのも楽しいよ。`,
+          genki: `すっごくいい調子だよ〜！データ画面で今日の売上TOP10を見てみよっか♪`,
+          polite: `大変順調でございますね。データ画面にて本日の売上TOP10もご覧になれますよ。`,
+          tsundere: `ま、まあ順調なんじゃない？暇ならデータ画面で売上TOP10でも見ればいいわ。`,
+          relaxed: `いい感じだね〜。お茶でも飲みながら、データ画面で売上TOP10を眺めるのも楽しいよ♪`,
+          cool: `…順調だ。気が向いたらデータ画面で今日の売上TOP10を確認しておくといい。`,
+          royal: `泰平じゃな。データ画面にて我が園の売上TOP10を検分するのも一興ぞ。`,
+          brave: `絶好調だな！データ画面で今日の売上TOP10をチェックしようぜ！`,
+        },
+      };
+      const enMap = {
+        egg: {
+          keeper: `An egg is ready to hatch! Let's meet your new animal!`,
+          genki: `Yay! An egg is ready to hatch! Let's meet our new buddy!`,
+          polite: `Excuse me! An egg is ready to hatch. Shall we welcome them?`,
+          tsundere: `N-not that I'm excited, but an egg is ready to hatch already!`,
+          relaxed: `Aww, an egg is ready to hatch~ Let's go say hi gently.`,
+          cool: `...An egg is ready to hatch. Go welcome it.`,
+          royal: `Rejoice! A new life awaits hatching!`,
+          brave: `All right! An egg is ready to hatch — let's greet our new ally!`,
+        },
+        fuse: {
+          keeper: `You can fuse ${v.n} undiscovered animal${v.n > 1 ? 's' : ''} right now!`,
+          genki: `Woohoo! We can fuse ${v.n} brand-new animal${v.n > 1 ? 's' : ''} right now!`,
+          polite: `You currently have the genes to fuse ${v.n} undiscovered species.`,
+          tsundere: `You can fuse ${v.n} new animal${v.n > 1 ? 's' : ''} right now. D-don't thank me!`,
+          relaxed: `Ooh~ you can fuse ${v.n} new friend${v.n > 1 ? 's' : ''} whenever you're ready.`,
+          cool: `...${v.n} undiscovered species can be fused now. Good timing.`,
+          royal: `Splendid! ${v.n} undiscovered creature${v.n > 1 ? 's' : ''} await fusion!`,
+          brave: `Now's the time! ${v.n} new animal${v.n > 1 ? 's' : ''} ready to fuse!`,
+        },
+        facility: {
+          keeper: `The ×5 featured facility (${v.attr}) can be upgraded to Lv.${v.lv} for ¥${v.cost}!`,
+          genki: `The ×5 ${v.attr} facility can jump to Lv.${v.lv} for ¥${v.cost}!`,
+          polite: `The featured ×5 ${v.attr} facility may be upgraded to Lv.${v.lv} for ¥${v.cost}.`,
+          tsundere: `Since ${v.attr} is ×5 right now, upgrade it to Lv.${v.lv} for ¥${v.cost}, okay?`,
+          relaxed: `The ${v.attr} facility can go to Lv.${v.lv} for ¥${v.cost}~`,
+          cool: `...×5 ${v.attr} facility can reach Lv.${v.lv} for ¥${v.cost}. Efficient.`,
+          royal: `Elevate the ${v.attr} facility to Lv.${v.lv} for ¥${v.cost}!`,
+          brave: `Power up the ×5 ${v.attr} facility to Lv.${v.lv} for ¥${v.cost}!`,
+        },
+        tired: {
+          keeper: `${v.n} animal${v.n > 1 ? 's are' : ' is'} getting tired on display. Swap in rested stars with Auto Place!`,
+          genki: `${v.n} buddy look${v.n > 1 ? 's' : ''} tired! Let's rotate in fresh energy with Auto Place!`,
+          polite: `${v.n} animal${v.n > 1 ? 's appear' : ' appears'} fatigued. Shall we use Auto Place to refresh?`,
+          tsundere: `${v.n} animal${v.n > 1 ? 's are' : ' is'} getting bored... go swap them already!`,
+          relaxed: `Yawn~ ${v.n} friend${v.n > 1 ? 's need' : ' needs'} a cozy bench nap. Try Auto Place?`,
+          cool: `...${v.n} on display show fatigue. Rotate via Auto Place.`,
+          royal: `Allow the ${v.n} weary one${v.n > 1 ? 's' : ''} to rest and summon fresh talent.`,
+          brave: `${v.n} buddy look${v.n > 1 ? 's' : ''} wiped out! Swap in fresh fighters!`,
+        },
+        bench: {
+          keeper: `${v.n} rested animal${v.n > 1 ? 's match' : ' matches'} the ×5 attribute (${v.attr}) on your bench!`,
+          genki: `${v.n} rested ×5 ${v.attr} star${v.n > 1 ? 's are' : ' is'} waiting on the bench for +50%!`,
+          polite: `${v.n} rested ${v.attr} animal${v.n > 1 ? 's are' : ' is'} ready for a +50% spotlight.`,
+          tsundere: `You have ${v.n} rested ${v.attr} star${v.n > 1 ? 's' : ''} sitting idle. Put them in!`,
+          relaxed: `${v.n} cozy ${v.attr} friend${v.n > 1 ? 's are' : ' is'} waiting for their turn~`,
+          cool: `...${v.n} rested ${v.attr} unit${v.n > 1 ? 's' : ''} ready for +50% spotlight.`,
+          royal: `Summon the ${v.n} rested ${v.attr} champion${v.n > 1 ? 's' : ''} to the stage!`,
+          brave: `${v.n} rested ×5 ${v.attr} ace${v.n > 1 ? 's are' : ' is'} ready to roll!`,
+        },
+        raise: {
+          keeper: `${v.name} is at Stage ${v.st}/5! Tap to reach final form and boost income!`,
+          genki: `${v.name} is at Stage ${v.st}/5! Let's tap all the way to final form!`,
+          polite: `${v.name} is currently at Stage ${v.st}/5. Shall we continue raising them?`,
+          tsundere: `${v.name} is only Stage ${v.st}/5. You'd better finish raising them!`,
+          relaxed: `${v.name} is Stage ${v.st}/5 right now~ give them gentle taps.`,
+          cool: `...${v.name} is Stage ${v.st}/5. Reach final form to maximize output.`,
+          royal: `Guide ${v.name} beyond Stage ${v.st}/5 to glory!`,
+          brave: `Push ${v.name} past Stage ${v.st}/5 and hit final form!`,
+        },
+        newEgg: {
+          keeper: `You have enough funds for a new starter egg (¥${v.cost}). ${v.n} left!`,
+          genki: `Yay! We can afford a new egg (¥${v.cost})! ${v.n} starter species left!`,
+          polite: `A new starter egg may be purchased for ¥${v.cost} (${v.n} remaining).`,
+          tsundere: `You've got ¥${v.cost} to spare—go hatch a new egg! (${v.n} left)`,
+          relaxed: `Want to hatch a new egg for ¥${v.cost}? ${v.n} left to meet~`,
+          cool: `...Starter egg available for ¥${v.cost}. ${v.n} remaining.`,
+          royal: `Acquire a new egg for ¥${v.cost} — ${v.n} remain!`,
+          brave: `Grab a new starter egg for ¥${v.cost}! (${v.n} left!)`,
+        },
+        goal: {
+          keeper: `¥${v.rem} left in 5-min revenue for ${v.label}! Keep boosting your ×5 lineup.`,
+          genki: `Only ¥${v.rem} left for ${v.label}! Let's crush it with ×5 picks!`,
+          polite: `Just ¥${v.rem} remains in 5-min revenue for ${v.label}.`,
+          tsundere: `Only ¥${v.rem} left for ${v.label}. Hurry up and grab it!`,
+          relaxed: `Just ¥${v.rem} away from ${v.label}~ nice and steady.`,
+          cool: `...¥${v.rem} left for ${v.label}. Hold the ×5 lineup.`,
+          royal: `Only ¥${v.rem} stands before ${v.label}!`,
+          brave: `Only ¥${v.rem} left to unlock ${v.label}! Go get it!`,
+        },
+        relax: {
+          keeper: `Everything looks great! Check the Data screen to see your daily sales TOP 10!`,
+          genki: `Doing awesome! Peek at today's sales TOP 10 in Data!`,
+          polite: `All looks splendid. You may view today's sales TOP 10 in Data.`,
+          tsundere: `Guess you're doing okay. Check the sales TOP 10 in Data if you're bored.`,
+          relaxed: `Smooth sailing~ feel free to browse today's sales TOP 10 in Data.`,
+          cool: `...Steady progress. Check Data for today's sales TOP 10.`,
+          royal: `Your zoo prospers. Inspect today's TOP 10 in Data if you wish.`,
+          brave: `Crushing it! Check today's sales TOP 10 in Data!`,
+        },
+      };
+      const tbl = en ? enMap : ja;
+      return (tbl[key] && (tbl[key][tone] || tbl[key].keeper)) || '';
+    }
+
     function buildTips() {
       const en = ezIsEn();
+      const tone = getAssistTone();
       const tips = [];
 
-      // 1. Egg ready to hatch
       if (state.eggReady) {
         tips.push({
           priority: 'alert',
           tag: en ? 'HATCH!' : '孵化OK',
-          text: en
-            ? 'An egg is ready to hatch! Let’s meet your new animal!'
-            : '卵が割れて孵化できるよ！新しい仲間に会いに行こう！',
+          text: voiceText(tone, 'egg', {}, en),
           btn: en ? '🥚 Go to Hatch' : '🥚 孵化へ行く',
           run: () => switchTab('raise')
         });
       }
 
-      // 2. Craftable undiscovered fusion species
       let newCraftableCount = 0;
       let firstNewSp = null;
       for (let i = 0; i < SPECIES.length; i++) {
@@ -5855,15 +6121,12 @@
         tips.push({
           priority: 'alert',
           tag: en ? 'CHANCE!' : '配合チャンス',
-          text: en
-            ? `You can fuse ${newCraftableCount} undiscovered animal${newCraftableCount > 1 ? 's' : ''} right now!`
-            : `今の遺伝子だけで未発見の動物が ${newCraftableCount}体 配合できるよ！`,
+          text: voiceText(tone, 'fuse', { n: newCraftableCount }, en),
           btn: en ? '🧬 Go to Fusion' : '🧬 配合へ行く',
           run: () => switchTab('fuse')
         });
       }
 
-      // 3. Active x5 attribute facility upgrade affordable
       const hotAttr = (state.attrEvent && state.attrEvent.attr) || '';
       if (hotAttr && typeof getAttrFacilityLv === 'function' && typeof getAttrFacilityCost === 'function') {
         const lv = getAttrFacilityLv(hotAttr);
@@ -5871,17 +6134,14 @@
         if (lv < ATTR_FACILITY_MAX_LV && state.money >= cost) {
           tips.push({
             priority: 'chance',
-            tag: en ? 'BOOST x5' : '収益UP',
-            text: en
-              ? `The x5 featured facility (${hotAttr}) can be upgraded to Lv.${lv + 1} for ¥${formatShortYen(cost)}!`
-              : `今の×5対象「${hotAttr}」の設備が ¥${formatShortYen(cost)} で Lv.${lv + 1} に強化できるよ！`,
+            tag: en ? 'BOOST ×5' : '収益UP',
+            text: voiceText(tone, 'facility', { attr: hotAttr, cost: formatShortYen(cost), lv: lv + 1 }, en),
             btn: en ? '🛍️ Open Shop' : '🛍️ ショップへ',
             run: () => switchTab('shop')
           });
         }
       }
 
-      // 4. Tired placed animals
       let tiredCount = 0;
       for (const uid of state.zooIds) {
         const p = state.owned.find(x => x.uid === uid);
@@ -5893,9 +6153,7 @@
         tips.push({
           priority: 'chance',
           tag: en ? 'REFRESH' : '交代おすすめ',
-          text: en
-            ? `${tiredCount} animal${tiredCount > 1 ? 's are' : ' is'} getting tired on display. Swap in rested stars with Auto Place!`
-            : `園内に少し飽きてきた子が ${tiredCount}体 いるよ。おまかせ配置で元気な子と交代しよう！`,
+          text: voiceText(tone, 'tired', { n: tiredCount }, en),
           btn: en ? '⚡ Auto Place' : '⚡ おまかせ配置',
           run: () => {
             switchTab('zoo');
@@ -5905,7 +6163,6 @@
         });
       }
 
-      // 5. Bench animal matching active x5 attribute & ready for spotlight
       if (hotAttr && state.zooIds.length > 0) {
         let hotBench = 0;
         for (const p of state.owned) {
@@ -5920,9 +6177,7 @@
           tips.push({
             priority: 'chance',
             tag: en ? 'SPOTLIGHT' : '注目OK',
-            text: en
-              ? `${hotBench} rested animal${hotBench > 1 ? 's match' : ' matches'} the x5 attribute (${hotAttr}) on your bench!`
-              : `ベンチに今の×5対象「${hotAttr}」で注目+50%が狙える子が ${hotBench}体 待機してるよ！`,
+            text: voiceText(tone, 'bench', { attr: hotAttr, n: hotBench }, en),
             btn: en ? '⚡ Auto Place' : '⚡ おまかせ配置',
             run: () => {
               switchTab('zoo');
@@ -5933,7 +6188,6 @@
         }
       }
 
-      // 6. Active raise target not yet final stage
       if (state.activeRaiseUid) {
         const rp = state.owned.find(x => x.uid === state.activeRaiseUid);
         if (rp) {
@@ -5942,9 +6196,7 @@
             tips.push({
               priority: 'normal',
               tag: en ? 'RAISE' : '育成中',
-              text: en
-                ? `${getDisplayPetName(rp)} is at Stage ${st}/5! Tap to reach final form and boost income!`
-                : `育成中の ${getDisplayPetName(rp)} は第${st}段階だよ。最終形態まで育てて収入と遺伝子を伸ばそう！`,
+              text: voiceText(tone, 'raise', { name: getDisplayPetName(rp), st }, en),
               btn: en ? '🥚 Go to Raise' : '🥚 育成へ行く',
               run: () => switchTab('raise')
             });
@@ -5952,22 +6204,18 @@
         }
       }
 
-      // 7. Affordable unhatched initial eggs
       const eggLeft = SPECIES.filter(sp => sp.source === '初期' && !state.hatchedIds.includes(sp.id)).length;
       const eggPrice = getEggPrice();
       if (eggLeft > 0 && state.money >= eggPrice) {
         tips.push({
           priority: 'normal',
           tag: en ? 'NEW EGG' : '卵チャンス',
-          text: en
-            ? `You have enough funds for a new starter egg (¥${formatShortYen(eggPrice)}). ${eggLeft} starter species left!`
-            : `¥${formatShortYen(eggPrice)} で新しい初期卵が買えるよ！（残り ${eggLeft}種）`,
+          text: voiceText(tone, 'newEgg', { cost: formatShortYen(eggPrice), n: eggLeft }, en),
           btn: en ? '🥚 Go to Egg' : '🥚 卵へ行く',
           run: () => switchTab('raise')
         });
       }
 
-      // 8. Permit milestone progress
       const nextPermit = (typeof PERMIT_CONFIG !== 'undefined') ? PERMIT_CONFIG.find(p => !state.permits[p.key]) : null;
       if (nextPermit) {
         const cur = Math.max(getRolling5MinIncome(), Math.round(state.best5MinIncome || 0));
@@ -5976,23 +6224,18 @@
           tips.push({
             priority: 'normal',
             tag: en ? 'GOAL' : '次の目標',
-            text: en
-              ? `¥${formatShortYen(rem)} left in 5-min revenue for ${nextPermit.label}! Keep boosting your active x5 lineup.`
-              : `次の「${nextPermit.label}」まで5分売上あと ¥${formatShortYen(rem)}！×5属性の動物を並べて稼ごう。`,
+            text: voiceText(tone, 'goal', { label: nextPermit.label, rem: formatShortYen(rem) }, en),
             btn: en ? '🏞️ Go to Zoo' : '🏞️ 動物園へ',
             run: () => switchTab('zoo')
           });
         }
       }
 
-      // 9. Chill default
       if (tips.length === 0) {
         tips.push({
           priority: 'normal',
           tag: en ? 'RELAX' : 'まったり',
-          text: en
-            ? 'Everything looks great! Check the Data screen to see your daily sales TOP 10!'
-            : '今のペースすごくいい感じ！データ画面で今日の売上TOP10をのぞいてみるのも楽しいよ。',
+          text: voiceText(tone, 'relax', {}, en),
           btn: en ? '📊 Open Data' : '📊 データを見る',
           run: () => {
             const db = document.getElementById('openDataBtn');
@@ -6321,9 +6564,47 @@
     if (!str || !/[ぁ-んァ-ヶ一-龯]/.test(str)) return str;
     let out = str;
     out = out.replace(/（第(\d)段階）/g, ' (St.$1)');
+    // Pre-pass: exact full UI phrases & numeric templates BEFORE short species/fallback rules
+    out = out.replace(/チュートリアル\s*(\d+)\/(\d+)/g, 'Tutorial $1/$2');
+    out = out.replace(/Found:\s*(\d+)\s*\/\s*(\d+)\s*species・(\d+)\s*\/\s*(\d+)\s*forms・遺伝子：(\d+)\s*species/g, 'Found: $1/$2 species · $3/$4 forms · $5 genes');
+    out = out.replace(/発見：(\d+)\s*\/\s*(\d+)種・(\d+)\s*\/\s*(\d+)形態・遺伝子：(\d+)種/g, 'Found: $1/$2 species · $3/$4 forms · $5 genes');
+    out = out.replace(/(\d+)\s*\/\s*(\d+)\s*タップ（累計\s*(\d+)\/(\d+)）/g, '$1 / $2 taps (Total $3/$4)');
+    out = out.replace(/2体配合のみ（全(\d+)件）/g, '2-gene fusions only ($1 total)');
+    out = out.replace(/今すぐ作れる：(\d+)件/g, 'Ready to fuse: $1');
+    out = out.replace(/未配合\s*(\d+)件\s*\/\s*全(\d+)件/g, 'Unfused: $1 / $2');
+    out = out.replace(/配合先\s*(\d+)件/g, 'Recipes: $1');
+    out = out.replace(/🧬\s*遺伝子\s*(\d+)個/g, '🧬 Genes: $1');
+    out = out.replace(/新しい卵を買う（(.+?)）/g, 'Buy New Egg ($1)');
+    out = out.replace(/資金不足（(.+?)）/g, 'Not enough funds ($1)');
+    out = out.replace(/現在配置中の(\d+)体（外す動物をタップ）/g, 'Placed ($1) — tap one to swap out');
+    out = out.replace(/収入ボーナス\s*\+(\d+)%\s*／\s*タップ力\s*\+(\d+)/g, 'Income Bonus +$1% / Tap Power +$2');
+    out = out.replace(/次の許可証：(.+?)（(.+?)）/g, 'Next Permit: $1 ($2)');
+    out = out.replace(/初期(\d+)種/g, 'Starter $1');
+    out = out.replace(/配合(\d+)種/g, 'Fusion $1');
+    out = out.replace(/強化\s*Lv\.(\d+)→(\d+)/g, 'Upgrade Lv.$1→$2');
+    out = out.replace(/最大\s*Lv\.(\d+)/g, 'Max Lv.$1');
+    out = out.replace(/あと\s*(\d+)\s*回タップ/g, '$1 taps left');
+    out = out.replace(/(\d+)回タップ/g, '$1 taps');
+    out = out.replace(/(\d+(?:,\d+)*(?:\.\d+)?)兆/g, (_, n) => `${parseFloat(n.replace(/,/g,''))}T`);
+    out = out.replace(/(\d+(?:,\d+)*(?:\.\d+)?)億/g, (_, n) => {
+      const v = parseFloat(n.replace(/,/g,'')) * 100;
+      return v >= 1000 ? `${+(v/1000).toFixed(2)}B` : `${+v.toFixed(1)}M`;
+    });
+    out = out.replace(/(\d+(?:,\d+)*(?:\.\d+)?)万/g, (_, n) => {
+      const v = parseFloat(n.replace(/,/g,'')) * 10;
+      return v >= 1000 ? `${+(v/1000).toFixed(2)}M` : `${+v.toFixed(1)}K`;
+    });
+    out = out.replace(/第(\d+)段階/g, 'Stage $1');
     for (let i = 0; i < SPECIES_EN_PAIRS.length; i++) {
       const [jp, en] = SPECIES_EN_PAIRS[i];
-      if (out.includes(jp)) out = out.split(jp).join(en);
+      if (!out.includes(jp)) continue;
+      if (jp.length <= 3 && /^[ァ-ヶー]+$/.test(jp)) {
+        // Boundary-safe katakana match so 'サイ' never corrupts 'リサイクル' or 'サイズ'
+        const re = new RegExp(`(?<![ァ-ヶー])${jp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![ァ-ヶー])`, 'g');
+        out = out.replace(re, en);
+      } else {
+        out = out.split(jp).join(en);
+      }
     }
     // Special pattern: X日目 -> Day X
     out = out.replace(/(\d+)日目発見/g, 'Day $1 Found');
@@ -6333,10 +6614,11 @@
       const [jp, en] = PHRASES[i];
       if (out.includes(jp)) out = out.split(jp).join(en);
     }
+    out = out.replace(/配合/g, 'Fuse').replace(/育成/g, 'Raise').replace(/体）/g, ')');
     return out;
   }
 
-  const EXTRA_EN_PAIRS = [["卵は ¥100 スタート。卵の価格：1〜10個目 ¥100 → 11〜20個目 ¥1万 → 21〜30個目 ¥100万 → 31〜40個目 ¥1,000万 → 41個目以降 ¥1億（統一）。", "Egg prices: #1–10 ¥100, #11–20 ¥10k, #21–30 ¥1M, #31–40 ¥10M, #41+ ¥100M flat."], ["最終形態でさらにタップすると限界突破し、1タップにつき収益+1円（最大+500円/秒・リセットしても保持）。", "Tap a Final Form to Limit Break: +¥1/s per tap (max +¥500/s, kept on reset)."], ["すべての配合が遺伝子2種（2体配合）に統一されました。同じレアリティでも段階ごとにしっかり強くなります！", "All fusions use 2 genes, with clear geometric power steps within every rarity!"], ["同じ属性を配置するとボーナス：2体+10% / 3体+20% / 4体+35% / 5体以上+50%。", "Same attribute bonus: 2 (+10%), 3 (+20%), 4 (+35%), 5+ (+50%)."], ["使い道のない余剰遺伝子は自動で「遺伝素」に変換されます。5個でまだ必要な遺伝子をランダムで1個ゲット！", "Surplus genes recycle into Essence. Trade 5 for 1 random needed gene!"], ["20タップごとに進化し、収入倍率が ×1 / ×2 / ×4 / ×7 / ×10 に上がります。", "Evolves every 20 taps; income multiplier rises ×1 / ×2 / ×4 / ×7 / ×10."], ["いろいろな属性を混ぜるとボーナス：3属性+10% / 5属性+20% / 7属性+35%。", "Variety bonus: 3 attrs (+10%), 5 attrs (+20%), 7 attrs (+35%)."], ["一括リセットを使うと、第5段階の動物をまとめて第1形態に戻して遺伝子を再獲得できます。", "Bulk Reset returns all Stage 5 animals to Stage 1 to re-earn genes."], ["動物園に最大10体配置して毎秒入園料を稼ぎ、全300体・1,500形態を目指そう。", "Place up to 10 animals to earn income/s and collect all 300 species / 1,500 forms."], ["未発見の配合先でも、必要遺伝子を1種でも発見済みならシルエットが解放されます。", "Undiscovered fusions reveal a silhouette once you discover 1 parent."], ["⭐ 推し（お気に入り）の動物は動物園から外せません！先に推しを解除してください", "⭐ Favorite animal is locked! Unpin it first to remove."], ["動物をタップして20回ごとに進化（0/20/40/60/80回で全5段階）。", "Tap an animal to evolve every 20 taps (5 stages at 0/20/40/60/80)."], ["全300種・1,500形態すべての5段階進化イラストシートを収録しています。", "Includes 5-stage evolution art sheets for all 300 species / 1,500 forms."], ["「🔄 第1形態に戻す」を押すと図鑑や所持遺伝子を保ったまま再育成できます。", "Reset to St.1 keeps your Dex & genes so you can raise again."], ["動物園の毎秒収入を +20% 永続アップ！（最大Lv.20で +400%）", "+20% permanent zoo income/s per level (max +400%)"], ["貯めた入園料で「永続強化」「施設・デコ」「消費アイテム」を購入できます。", "Spend income on Upgrades, Facilities, Decorations, and Items."], ["未発見の動物はネタバレ防止のため「? / ???」で伏せられています。", "Undiscovered animals remain hidden as '?' / '???' to avoid spoilers."], ["遺伝子を組み合わせて全245種の配合（通常・上位・伝説・幻）に挑戦。", "Combine genes to unlock all 245 fusions (Normal, Upper, Legend, Myth)."], ["20回タップで初期55種からランダムに孵化（同じ種類は被りません）。", "20 taps hatch a random starter from 55 species (no duplicates)."], ["配置中の動物をタップすると観察アクションが吹き出しで表示されます。", "Tap a placed animal to view its cute observation action."], ["同属性と多属性のボーナスは合計されて毎秒収入に自動反映されます。", "Same & variety bonuses stack and apply automatically to income/s."], ["第5段階（最終形態・80タップ）になると遺伝子を自動獲得します。", "Reaching Stage 5 (80 taps) automatically grants 1 gene."], ["遺伝子チップをタップすると、その遺伝子の入手元を確認できます。", "Tap any gene chip to inspect how to obtain that gene."], ["動物園から外しました（ベンチで3分休むと✨注目タイム復活！）", "Removed from Zoo (3m bench rest restores ✨Spotlight!)"], ["カードを押すと詳細・進化リスト・必要遺伝子を確認できます。", "Tap a card to view details, evolution list, and required genes."], ["育成中の動物を毎秒自動でタップ（第5段階で遺伝子自動獲得）", "Auto-taps your active animal every second"], ["✨ 動物園に配置！注目タイム（5分間 収益+50%）発動！", "✨ Placed! Spotlight +50% active for 5 min!"], ["卵を20回タップして動物を孵化（初期55種・被りなし）。", "Tap the egg 20 times to hatch an animal (55 starters, no duplicates)."], ["第5段階（最終形態）に到達すると遺伝子を自動で1個獲得！", "Reach Stage 5 (Final Form) to automatically earn 1 gene!"], ["「おまかせ配置」で収入の高い上位10体を自動で並べます。", "Auto-Assign places your top 10 highest-earning animals automatically."], ["施設・デコは飾るだけで収入アップの効果がずっと続きます。", "Decorations provide a permanent passive income boost."], ["12タップ目以降は強いシェイク＆光の演出になります。", "Keep tapping to watch it hatch into a brand-new animal!"], ["消費アイテムは時短や育成補助に何度でも購入できます。", "Consumable items can be bought anytime to speed up collection."], ["1タップの基本量を +1 強化します（倍率とも乗算）", "+1 base progress per tap (stacks with multipliers)"], ["⭐ 推し（お気に入り）の動物は動物園から外せません！", "⭐ Favorite animal is locked!"], ["カラフルなゲートでお客さん歓迎！毎秒収入 +10%", "A colorful arch welcoming guests! Income/s +10%"], ["最大10体まで配置でき、毎秒入園料が貯まります。", "Place up to 10 animals to generate admission income every second."], ["作れる配合先が自動で一覧の上位に表示されます。", "Craftable fusions automatically sort to the top."], ["園のシンボルアトラクション！毎秒収入 +25%", "An iconic park attraction! Income/s +25%"], ["EZ 〜Evolution Zoo〜の遊び方", "How to Play EZ ~Evolution Zoo~"], ["伝説の動物たちが集うお城！毎秒収入 +50%", "A castle for legendary animals! Income/s +50%"], ["セーブデータはブラウザに自動保存されます。", "Progress saves automatically in your browser."], ["おおきなくちばしをぱくっと開ける", "Opens its huge bill wide"], ["カラフルなくちばしでリズムをとる", "Keeps rhythm with a vivid beak"], ["新しい動物園でスタートしました！", "Started a fresh new zoo!"], ["鼻で水をシャワーのように浴びる", "Sprays a cool shower with its trunk"], ["つやつやのお鼻をぴくっと動かす", "Twitches its shiny little snout"], ["とんとんとんとリズミカルに叩く", "Taps rhythmically like a drummer"], ["ふさふさの耳毛をぴくりと揺らす", "Twitches its tufted ear tips"], ["夢を食べるようにふわっとあくび", "Yawns softly as if eating dreams"], ["うろこのマントでくるっと丸まる", "Curls tight in its armored scales"], ["座って前足をちょこんと揃える", "Sits neatly with front paws together"], ["くちばしで水面をぱちゃぱちゃ", "Splashes the water with its bill"], ["手の中で餅のように平たくなる", "Melts flat like mochi in your hand"], ["ゆずを頭に乗せてぼーっとする", "Daydreams with a yuzu on its head"], ["にっこり笑って葉っぱを食べる", "Grins warmly while munching a leaf"], ["美しい尾羽を扇のように広げる", "Fans out its dazzling tail feathers"], ["しっぽを扇状にゆらゆら揺らす", "Sways its fan of glowing tails"], ["おおきなしっぽをゆっくり振る", "Sways its big fluffy tail slowly"], ["綿菓子みたいにふわふわ揺れる", "Bounces softly like cotton candy"], ["むちむちボディでとことこ歩く", "Waddles along with chubby cheeks"], ["ぴーちく歌っておしゃべりする", "Chirps and sings a cheerful tune"], ["長い尾っぽをぴょこぴょこ振る", "Bobs its long tail happily"], ["ぷにぷにの耳をぱたぱた動かす", "Flaps its squishy ear fins"], ["ぐるぐる貝殻でぷかぷか揺れる", "Bobs floating in its spiral shell"], ["もふもふの丸い体でじっと座る", "Sits still looking super fluffy"], ["ふさふさしっぽをぱふっと振る", "Fluffs its big striped tail"], ["ころころボールみたいに転がる", "Rolls smoothly like a little ball"], ["ふさふさ尾でゆっくり挨拶する", "Waves hello with its bushy tail"], ["ふさふさの長毛を揺らして守る", "Guards closely swaying long fur"], ["ぴょーんと勢いよくパンチ構え", "Bounces into a punchy stance"], ["にっこり手を叩いて盛り上げる", "Claps cheerfully rallying everyone"], ["雪原にちょこんと座って微笑む", "Sits neatly smiling in the snow"], ["大地の宝石をにこっと差し出す", "Offers a glowing earth gem smiling"], ["極光のマントをひらりと揺らす", "Flutters its glowing aurora cloak"], ["全300種の絆の輪を輝かせる", "Shines the bond ring of all 300"], ["両手で水の中をしゃぶしゃぶ", "Washes snacks carefully in water"], ["高い岩の上でバランスをとる", "Balances atop a high rock"], ["ごろんと転がって笹を食べる", "Rolls over munching bamboo"], ["氷の上でぴょんぴょん跳ねる", "Hops cheerfully across the ice"], ["水面で大きくしぶきをあげる", "Makes a big splash on the surface"], ["首をくるっと傾げて見つめる", "Tilts its head curiously at you"], ["しっぽを海草にくるっと巻く", "Curls its tail around seaweed"], ["太陽に向かって両手を広げる", "Stretches both arms to the sun"], ["潮をふわっと高く吹き上げる", "Spouts a tall misty fountain"], ["一瞬で画面の端へ駆け抜ける", "Zips across the screen in a flash"], ["岩山の上で腕組みして見守る", "Watches over with arms crossed"], ["鮮やかな顔を見せつけて笑う", "Shows off its vivid smile"], ["黄金の羽を舞わせて羽ばたく", "Flaps showering golden feathers"], ["空と大地を見守る構えをとる", "Stands guard over sky and earth"], ["背中の光がゆっくり呼吸する", "Lets the light on its back breathe"], ["水たまりでぱしゃっと跳ねる", "Splashes happily in a puddle"], ["梅の枝でひょこっと顔を出す", "Peeks out from a plum branch"], ["宝石色の羽をきらりと光らす", "Glints its jewel-like feathers"], ["イソギンチャクから顔を出す", "Peeks out from a sea anemone"], ["あしをくるくる動かして挨拶", "Waves its swirling arms hello"], ["甲羅からにょきっと顔を出す", "Pokes its head from its shell"], ["ふさふさ尾でバランスをとる", "Balances with its bushy tail"], ["雪の中からぴょこんと跳ねる", "Pops right up from the snow"], ["まるいお耳をぴょこんと振る", "Flops its round little ears"], ["ぱかぱか軽快にステップする", "Prances briskly in light steps"], ["首を伸ばしてあたりを眺める", "Stretches its neck to gaze around"], ["ぽけーっと日なたぼっこする", "Spaces out soaking up the sun"], ["びっくりしてぷっくり膨らむ", "Puffs up round in surprise"], ["青い瞳できりっと遠くを見る", "Gazes far with sharp blue eyes"], ["びょーんと高くジャンプする", "Springs way up into the air"], ["木の枝にひょいとぶら下がる", "Hangs casually from a tree branch"], ["小さなキバをちらっと見せる", "Flashes a peek of its tiny fangs"], ["おおきな翼みたいにはばたく", "Glides wide like giant wings"], ["きらきら黄金のエラを揺らす", "Sways its gleaming golden gills"], ["胸の三日月をきらりと見せる", "Shows off its glowing crescent mark"], ["月光に照らされて目を光らす", "Glints its eyes under moonlight"], ["立派な牙を誇らしげに見せる", "Shows off its mighty tusks proudly"], ["深海から堂々と浮かび上がる", "Rises grandly from the deep sea"], ["まつげを伏せてきりっと歩く", "Strides coolly with sharp lashes"], ["すっとフードを広げて微笑む", "Spreads its hood with a calm smile"], ["止まらずびゅーっと疾走する", "Rockets nonstop through the sea"], ["額のルビーをぴかぴか光らす", "Gleams the ruby on its forehead"], ["ブーツを鳴らして決めポーズ", "Clicks its boots striking a pose"], ["花びらの風をくるっと起こす", "Swirls up a breeze of flower petals"], ["氷晶のしっぽをきらめかせる", "Shimmers its crystal-ice tail"], ["青白い稲妻をまとって吼える", "Roars draped in pale lightning"], ["甲羅の時計盤をゆっくり回す", "Turns the clock dial on its shell"], ["3つの首に花冠をのせて笑う", "Smiles wearing flower crowns on all three"], ["はじまりの光を背負って笑う", "Smiles carrying the light of dawn"], ["日だまりで丸くなって眠る", "Curls up for a sunny nap"], ["葉っぱの上でぷっくり鳴く", "Croaks puffed up on a leaf"], ["水輪を作ってくるくる泳ぐ", "Swims in circles making ripples"], ["ぷいぷい鳴いて並んで歩く", "Squeaks and marches in a row"], ["砂浴びしてふわっと膨らむ", "Puffs up after a dust bath"], ["岩のように静かに瞬きする", "Blinks slowly like a quiet rock"], ["手をつないでぷかぷか浮く", "Holds hands and floats peacefully"], ["首をすっと伸ばして見渡す", "Stretches its neck to look around"], ["ポケットから顔を覗かせる", "Peeks gently from its pouch"], ["竹とどんぐりを両手に持つ", "Holds bamboo and acorns together"], ["ぱちくり目を動かして泳ぐ", "Swims blinking its big eyes"], ["遠くに向かって遠吠えする", "Howls softly into the distance"], ["仲間と挨拶して立ち上がる", "Stands tall to greet its pals"], ["もちっと丸くなって寝転ぶ", "Lounges curled like squishy mochi"], ["長い首を揺らして見下ろす", "Sways its long neck looking down"], ["ふさふさのしっぽを咥える", "Holds its fluffy tail in its mouth"], ["ゆっくり微笑んで瞬きする", "Smiles slowly and blinks"], ["じっと一点を見つめて敬礼", "Stares intently and salutes"], ["雪の舞う中を音もなく飛ぶ", "Flies silently through falling snow"], ["翼を大きく広げて旋回する", "Soars wide-winged in circles"], ["ゆったり大きく口を開ける", "Opens its wide mouth peacefully"], ["たてがみを風になびかせる", "Lets its mane ripple in the wind"], ["背中だけ出して静かに回遊", "Cruises calmly showing just its fin"], ["空中でピタッとホバリング", "Hovers completely still midair"], ["のんびり水面から顔を出す", "Peeks slowly above the water"], ["角から淡い光の粒を散らす", "Scatters soft light from its horn"], ["炎の花びらを散らして舞う", "Dances scattering flame petals"], ["歩いた後に小さな花が咲く", "Tiny flowers bloom in its steps"], ["すべての動物が周りに集う", "All animals gather around it"], ["もこもこ跳ねてお辞儀する", "Bows with a fluffy little hop"], ["赤いお腹をちらっと見せる", "Flashes a peek of its red belly"], ["ちゅんちゅん首をかしげる", "Chirps and tilts its tiny head"], ["ぴゅーっと鳴いて手を振る", "Squeaks and waves a tiny paw"], ["ちょこちょこ草むらを歩く", "Scurries softly through the grass"], ["まるい瞳でじっと見つめる", "Stares warmly with round eyes"], ["雪の妖精みたいに丸くなる", "Curls up like a tiny snow fairy"], ["ぷーっと鼻を鳴らして笑う", "Snorts softly with a happy grin"], ["お耳をぴんと立てて甘える", "Perks its ears up asking for pets"], ["どっしり胸を張って見守る", "Watches calmly with chest puffed"], ["しま模様のしっぽを立てる", "Holds its striped tail up proud"], ["ふさふさの毛をなびかせる", "Lets its silky fur flow gently"], ["長い足でぴょーんと跳ねる", "Bounds far on its long legs"], ["まるくしゃがんで照れ笑い", "Curls up with a bashful smile"], ["大きなお耳で砂の音を聞く", "Listens to sand with big ears"], ["にょきっと砂から顔を出す", "Pops straight up from the sand"], ["黄金の毛皮をさらっと翻す", "Swishes its golden silky coat"], ["お鼻をくんくん地面を歩く", "Trots sniffing along the ground"], ["木の上からしっぽを垂らす", "Dangles its tail from a treetop"], ["へっちゃらな顔で胸を張る", "Puffs its chest completely fearless"], ["しましまの足でそっと歩く", "Steps quietly on striped legs"], ["海草を抱えてぷかぷか笑う", "Floats smiling hugging seaweed"], ["ぱちっと泡の輪っかを作る", "Blows a neat bubble ring"], ["お鼻をぴしっと決めて立つ", "Strikes a sharp nose-sword pose"], ["おおきな手でどーんと挨拶", "Greets loudly with a giant paw"], ["もこもこの肩をぐっと張る", "Squares its fluffy wide shoulders"], ["断崖に凛々しく立ち上がる", "Stands boldly along the cliff edge"], ["らせんの角をきらめかせる", "Shimmers its spiraled tusk"], ["巨大な翼で上昇気流に乗る", "Rides thermal drafts on huge wings"], ["大きな羽角をぴんと立てる", "Perks up its grand ear tufts"], ["長い足でどたばた全力疾走", "Sprints wildly on long legs"], ["ふわっと首を傾げて微笑む", "Tilts its head with a soft smile"], ["大きなお鼻をふふっと自慢", "Shows off its big nose proudly"], ["鋭い目をきらっと輝かせる", "Flashes a sharp gleaming gaze"], ["ぱっと襟巻きを広げて走る", "Flashes its frill and sprints off"], ["つやつやの鱗でぐるり挨拶", "Greets with sleek glossy coils"], ["お鼻の剣をきりっと構える", "Raises its sharp bill like a sword"], ["ちょうちんをぽわっと灯す", "Lights its lantern warmly"], ["硬いよろいでどっしり座る", "Sits solidly in tough armor"], ["夕焼け色の潮をふっと吹く", "Spouts sunset-colored mist"], ["首元のオレンジを輝かせる", "Gleams the bright orange at its neck"], ["雲を踏んで静かに降り立つ", "Steps down softly from the clouds"], ["渦潮をくるくる操って笑う", "Smiles spinning whirlpool rings"], ["翼と尾をしなやかに構える", "Readies wings and tail gracefully"], ["気品あふれるお辞儀をする", "Offers a noble courteous bow"], ["大樹の根を守るように立つ", "Stands guarding the world tree"], ["光の軌道を描いて駆け回る", "Dashes drawing trails of light"], ["水滴の王冠をきらめかせる", "Glints its sparkling water crown"], ["花吹雪と一緒に舞い降りる", "Drifts down in a cherry-blossom storm"], ["雪結晶の羽を優雅に広げる", "Spreads crystalline snowflake wings"], ["流れ星を追いかけて跳ねる", "Leaps chasing shooting stars"], ["虹の橋を蹴って飛び上がる", "Springs off a shimmering rainbow bridge"], ["森と空の風をまとって飛ぶ", "Soars on winds of forest and sky"], ["黄金の羽から閃光を散らす", "Scatters sparks from golden wings"], ["真珠の角で波間を輝かせる", "Lights the waves with a pearl horn"], ["黄金のモフモフに包まれる", "Wraps itself in golden fluff"], ["宝石ユーカリを抱きしめる", "Hugs a sparkling jewel eucalyptus"], ["星海の波を静かに切り裂く", "Slices quietly through starry waves"], ["タロット模様の羽を広げる", "Fans out tarot-patterned feathers"], ["しっぽを振って駆け回る", "Wags its tail and dashes around"], ["耳をぴょこぴょこ揺らす", "Wiggles its floppy ears"], ["枯れ葉の中から顔を出す", "Peeks out from autumn leaves"], ["おしりを振って行進する", "Waddles in a happy parade"], ["肩に乗ってリズムをとる", "Perches on your shoulder to a beat"], ["お腹で小石をお手玉する", "Juggles pebbles on its belly"], ["もこもこ毛づくろいする", "Grooms its fluffy wool"], ["両手を上げて威嚇ポーズ", "Raises both paws in a cute threat pose"], ["小枝を運んでダムを作る", "Carries twigs to build a dam"], ["針をシャラシャラ鳴らす", "Rattles its quills softly"], ["氷を抱いてごろごろする", "Hugs an ice block and rolls"], ["真っ白な笑顔で駆け寄る", "Runs up with a snowy white smile"], ["ジャンプして輪をくぐる", "Leaps cleanly through a hoop"], ["片足でバランスよく立つ", "Balances neatly on one leg"], ["雪に溶け込むように佇む", "Stands quietly blending with snow"], ["水浴びしてキリッと睨む", "Bathes and gives a sharp glare"], ["大きなあくびを披露する", "Shows off a giant yawn"], ["立派な角に飾りをゆらす", "Shakes ornaments on grand antlers"], ["翼でハートを作って泳ぐ", "Forms a heart shape with its wings"], ["羽をぱたぱたさせて光る", "Flutters its tiny wings glowing"], ["虹の軌跡を引いて翔ける", "Soars leaving a rainbow trail"], ["雷の光をまとって跳ねる", "Leaps crackling with lightning"], ["雲をまとって螺旋に昇る", "Spirals upward wrapped in clouds"], ["星のかけらを抱えて漂う", "Drifts holding a tiny star shard"], ["ちょこんと二本足で立つ", "Stands neatly on two hind legs"], ["木の実をちょんっと運ぶ", "Carries a tiny berry carefully"], ["風を切ってすいっと飛ぶ", "Zips swiftly cutting the breeze"], ["まるまってすやすや眠る", "Curls up sleeping peacefully"], ["おひげをぴくぴく動かす", "Twitches its tiny whiskers"], ["ふさふさのエラを揺らす", "Sways its frilly feathery gills"], ["ひらひら尾びれを揺らす", "Flutters its flowing tail fin"], ["ひらりとターンして泳ぐ", "Swims with a graceful twirl"], ["きらきら色を変えて光る", "Shimmers shifting colors softly"], ["日なたでぺたっと温まる", "Basks flat in a sunny spot"], ["にこっと壁から手を振る", "Waves cheerfully from the wall"], ["胸を張ってコケコッコー", "Puffs its chest and crows loud"], ["クンクン地面を探検する", "Sniffs around exploring the ground"], ["軽やかにステップを踏む", "Steps lightly in a nimble trot"], ["エメラルドの瞳で微笑む", "Smiles with emerald green eyes"], ["長い耳をぱたんと揺らす", "Flops its long ears gently"], ["枝のてっぺんから見渡す", "Surveys from the topmost branch"], ["まっすぐ空へ羽を広げる", "Spreads its wings straight skyward"], ["きらきら笑顔で駆け寄る", "Dashes over with a sparkling grin"], ["キリッと胸を張って座る", "Sits sharply with chest puffed"], ["じゃれてころころ転がる", "Tumbles playfully in a roll"], ["木陰から静かに観察する", "Watches quietly from the shade"], ["氷の上で優雅に手を振る", "Waves gracefully atop the ice"], ["にこにこ両手で拍手する", "Claps both flippers cheerfully"], ["天使みたいな笑顔で挨拶", "Greets with an angelic smile"], ["ぱっと虹色に色を変える", "Shifts into bright rainbow hues"], ["王様みたいに堂々と座る", "Sits royally like a little king"], ["力強く地面を踏みしめる", "Stomps firmly on the ground"], ["岩山を軽々と跳び越える", "Leaps lightly over craggy peaks"], ["尖った耳毛で気配を読む", "Senses movement with tufted ears"], ["潮の流れを穏やかに読む", "Reads the ocean currents calmly"], ["夜の翼をふわっと広げる", "Spreads its soft nocturnal wings"], ["白い頭をきりっと上げる", "Lifts its crisp white head proud"], ["青い首とトサカを光らす", "Glows its vivid blue crest"], ["胸をどんと叩いて見守る", "Thumps its chest watching over"], ["長い腕でのんびり考える", "Ponders calmly with long arms"], ["みんなに笑顔で握手する", "Shakes hands warmly with everyone"], ["ぴかっと歯を見せて笑う", "Grins flashing sparkling teeth"], ["深海の光をまとって漂う", "Drifts wrapped in deep-sea glow"], ["丸い兜をピカピカに磨く", "Polishes its round helmet shiny"], ["ながーい足を優雅に組む", "Crosses its super long legs"], ["星の息吹をまとって立つ", "Stands wrapped in starlight breath"], ["黄金の冠をきらめかせる", "Shimmers its golden crown"], ["海と空をひと結びにする", "Loops sea and sky into one ring"], ["氷の鎖を光に変えて笑う", "Turns icy chains to light and smiles"], ["金の天秤をそっと掲げる", "Lifts a golden scale gently"], ["黄金の鈴を鳴らして踊る", "Dances ringing golden bells"], ["太陽と月の瞳を光らせる", "Shines eyes of sun and moon"], ["三日月に腰掛けて微笑む", "Sits smiling upon a crescent moon"], ["太陽のたてがみを燃やす", "Blazes brightly with a solar mane"], ["銀河の書をゆっくり開く", "Slowly opens a tome of galaxies"], ["星雲の潮をふわりと吹く", "Spouts a soft mist of nebulae"], ["紅葉の風をまとって立つ", "Stands wrapped in autumn maple wind"], ["大きな耳で星の歌を聴く", "Listens to star songs with big ears"], ["星のかけらでお手玉する", "Juggles glowing star shards"], ["湯けむりと光輪で癒やす", "Heals with warm steam and a halo"], ["動物園に配置しました！", "Placed in Zoo!"], ["推し設定を解除しました", "Unpinned Favorite"], ["頬袋に木の実を詰める", "Stuffs nuts into its cheeks"], ["両手でどんぐりを回す", "Spins an acorn with both paws"], ["びっくりして丸くなる", "Curls into a surprised little ball"], ["短い足で全力疾走する", "Sprints at full speed on short legs"], ["低い姿勢で獲物を狙う", "Crouches low stalking a toy"], ["雪の中にすっぽり潜る", "Dives right into the fluffy snow"], ["枝にぺたりと張りつく", "Clings flat onto a branch"], ["足元で温めながら歩く", "Waddles keeping its toes warm"], ["直立して遠くを見張る", "Stands upright scanning the horizon"], ["幹にぎゅっと抱きつく", "Hugs a tree trunk tightly"], ["軽やかに草原を駆ける", "Gallops lightly across the plains"], ["力強く水面を飛び出す", "Breaches powerfully out of the sea"], ["元気に土を掘って遊ぶ", "Digs happily in the soft dirt"], ["渦潮の輪を描いて泳ぐ", "Swims drawing swirling whirlpools"], ["3つの影で仲良く遊ぶ", "Plays happily with three shadows"], ["五色の光を放って鳴く", "Sings radiating five-colored light"], ["くるくる尻尾を揺らす", "Wiggles its curly little tail"], ["短い足でてちてち歩く", "Trots cutely on tiny legs"], ["ふわふわ抱っこを待つ", "Waits for a fluffy cuddle"], ["首をくるっとかしげる", "Tilts its head in a full circle"], ["土をほりほり顔を出す", "Digs up soil and pops its nose out"], ["くねくねダンスで喜ぶ", "Does a wiggly happy dance"], ["ぴよぴよ行進して歩く", "Marches along peeping happily"], ["潮風に乗って羽ばたく", "Flaps riding the cool sea breeze"], ["黄金の斑紋を輝かせる", "Makes its golden spots shine"], ["吹雪の中でも凛と立つ", "Stands calm inside a blizzard"], ["丸い体でてこてこ歩く", "Waddles cutely with a round body"], ["小さく吼えて照れ笑い", "Lets out a shy little roar"], ["堂々と地面を見下ろす", "Surveys the ground majestically"], ["立派な角に雪を乗せる", "Balances snow on grand antlers"], ["静かに翼マントを翻す", "Sweeps its winged cloak silently"], ["風を切って翼を広げる", "Spreads wings cutting the wind"], ["虹色の尾で空を撫でる", "Brushes the sky with a rainbow tail"], ["小さな炎の輪をくぐる", "Leaps smoothly through a flame hoop"], ["紫の星光マントを翻す", "Sweeps a cloak of violet starlight"], ["動物園から外しました", "Removed from Zoo"], ["お腹でツルッと滑る", "Slides smoothly on its belly"], ["ふわふわ跳ねて回る", "Bounces around like a cloud"], ["大きな耳で風を聞く", "Listens to the wind with big ears"], ["お腹をぽんぽん叩く", "Pats its round belly like a drum"], ["枝から枝へ滑空する", "Glides gracefully from branch to branch"], ["冠羽を揺らして歌う", "Sings while bobbing its crest"], ["ゆったり光って漂う", "Drifts along glowing softly"], ["ほっぺに種をしまう", "Tucks seeds inside its cheeks"], ["青い瞳で優雅に歩く", "Walks gracefully with blue eyes"], ["片足でぴたりと佇む", "Stands still on one slender leg"], ["翼をぱたぱた乾かす", "Flaps to dry its dark wings"], ["海へ歌声を響かせる", "Sends its song across the ocean"], ["炎と雷を同時に灯す", "Lights flame and thunder together"], ["星模様の笹をかじる", "Nibbles star-patterned bamboo"], ["お金が足りません！", "Not enough coins!"], ["資金が足りません！", "Not enough coins!"], ["一列になって泳ぐ", "Swims cleanly in single file"], ["恥ずかしがり屋", "Shy"], ["動物園のルール", "Zoo Rules"], ["この画面の説明", "About This Screen"], ["この動物を育成", "Raise This"], ["いたずら好き", "Mischievous"], ["フレンドリー", "Friendly"], ["ミステリアス", "Mysterious"], ["ロマンチスト", "Romantic"], ["優しい力持ち", "Gentle Giant"], ["元気いっぱい", "Energetic"], ["堂々たる王者", "Majestic King"], ["愛嬌たっぷり", "Charming"], ["気品たっぷり", "Refined"], ["無口な守護者", "Silent Guardian"], ["目立ちたがり", "Show-off"], ["超マイペース", "Ultra Chill"], ["属性ボーナス", "Attribute Bonus"], ["詳細を閉じる", "Close Details"], ["おしゃべり", "Chatty"], ["おとなしい", "Quiet"], ["きれい好き", "Neat"], ["ストイック", "Stoic"], ["スピード狂", "Speedster"], ["マイペース", "Easy-paced"], ["好奇心旺盛", "Curious"], ["度胸がある", "Bold"], ["王者の風格", "Royal Aura"], ["礼儀正しい", "Polite"], ["警戒心強め", "Wary"], ["負けず嫌い", "Competitive"], ["長寿の知恵", "Elder Wisdom"], ["静かなる力", "Quiet Strength"], ["食いしん坊", "Foodie"], ["騎士道精神", "Chivalrous"], ["育成ルーム", "Raising Room"], ["遺伝子配合", "Gene Fusion"], ["おしゃれ", "Stylish"], ["おっとり", "Easygoing"], ["ごきげん", "Cheerful"], ["とぼけ屋", "Goofy"], ["どっしり", "Steady"], ["にぎやか", "Lively"], ["のんびり", "Laid-back"], ["ふわふわ", "Fluffy"], ["まっすぐ", "Honest"], ["やさしい", "Kind"], ["やんちゃ", "Playful"], ["スマイル", "Smiley"], ["ツンデレ", "Tsundere"], ["ワイルド", "Wild"], ["凛々しい", "Gallant"], ["勇ましい", "Valiant"], ["古の知恵", "Ancient Wisdom"], ["夢見心地", "Dreamy"], ["威厳ある", "Noble"], ["家族思い", "Family-minded"], ["寝ぼすけ", "Sleepyhead"], ["平和主義", "Pacifist"], ["慈愛深い", "Benevolent"], ["気まぐれ", "Whimsical"], ["気品ある", "Elegant"], ["無限の愛", "Endless Love"], ["甘えん坊", "Affectionate"], ["用心深い", "Cautious"], ["群れ好き", "Pack-lover"], ["聞き上手", "Good Listener"], ["自由奔放", "Unbound"], ["誇り高い", "Proud"], ["頼もしい", "Reliable"], ["ショップ", "Shop"], ["観察する", "Observe"], ["クール", "Cool"], ["スロー", "Mellow"], ["ド派手", "Flashy"], ["働き者", "Hardworking"], ["優しい", "Gentle"], ["包容力", "Warm-hearted"], ["守護者", "Guardian"], ["情熱的", "Fiery"], ["気高い", "Lofty"], ["清らか", "Pure"], ["照れ屋", "Bashful"], ["眠り姫", "Sleeping Beauty"], ["社交的", "Sociable"], ["神秘的", "Mystical"], ["穏やか", "Calm"], ["紳士的", "Gentlemanly"], ["華やか", "Gorgeous"], ["頭脳派", "Brainy"], ["不動", "Unshakable"], ["不屈", "Resilient"], ["俊敏", "Agile"], ["儚い", "Fleeting"], ["優雅", "Graceful"], ["公正", "Just"], ["勇敢", "Brave"], ["博識", "Knowledgeable"], ["器用", "Dexterous"], ["堂々", "Stately"], ["壮大", "Grand"], ["威厳", "Dignified"], ["孤高", "Lone Wolf"], ["忠実", "Loyal"], ["忠義", "Devoted"], ["情熱", "Passionate"], ["慈愛", "Compassionate"], ["敏捷", "Nimble"], ["活発", "Active"], ["温厚", "Mild-mannered"], ["無垢", "Innocent"], ["神聖", "Sacred"], ["繊細", "Delicate"], ["自由", "Free-spirited"], ["誠実", "Sincere"], ["象徴", "Symbolic"], ["豪快", "Hearty"], ["賢い", "Clever"], ["身軽", "Light-footed"], ["軽快", "Breezy"], ["鋭い", "Sharp"], ["陽気", "Jolly"], ["雄大", "Magnificent"], ["静か", "Serene"], ["図鑑", "Encyclopedia"], ["外す", "Remove"]];
+  const EXTRA_EN_PAIRS = [["初めての最終形態（第5段階）おめでとうございます！このゲームの目標は、全300体の動物を最終形態まで育てて図鑑（全1,500形態）をすべて埋めることです。遺伝子配合や卵の孵化で仲間を増やして、図鑑コンプリートを目指しましょう！", "Congrats on your first Stage 5 form! Your goal is to evolve all 300 species to final form and complete all 1,500 encyclopedia forms through eggs and gene fusion."], ["最終形態（第5段階）まで育てた動物から自動で獲得した「遺伝子」が揃いました！「遺伝子配合」タブでは、作れる配合先が上に表示され、ワンタップで新しい動物を生み出せます。第1形態に戻せば何度でも遺伝子を集められます！", "You now have the genes needed for a fusion! Open Gene Fusion — craftable recipes appear at the top for one-tap fusion. Resetting to Stage 1 lets you farm genes again anytime!"], ["仲間が増えて15体になりました！動物園の配置枠は最大10体です。「5分ランダム編成ボーナス（収益5倍）」や属性シナジーに合わせて、定期的に「⚡ おまかせ配置」で編成を最適化するのがおすすめです！", "You now have 15 animals, and the zoo holds up to 10! Use Auto Place regularly to match the rotating 5-min ×5 attribute bonus and maximize income!"], ["最初の仲間が誕生しました！育成ルームの動物をタップすると、20タップごとに進化して見た目も毎秒の収入もどんどんパワーアップします。まずは最終形態（第5段階・80タップ）まで育ててみましょう！", "Your first buddy has hatched! Tap it in the Raising Room — every 20 taps it evolves, boosting its look and income/sec. Raise it to Stage 5 (80 taps)!"], ["卵は ¥100 スタート。卵の価格：1〜10個目 ¥100 → 11〜20個目 ¥1万 → 21〜30個目 ¥100万 → 31〜40個目 ¥1,000万 → 41個目以降 ¥1億（統一）。", "Egg prices: #1–10 ¥100, #11–20 ¥10k, #21–30 ¥1M, #31–40 ¥10M, #41+ ¥100M flat."], ["お金が10,000円貯まりました！ショップで「なでなでグローブ」を購入すると、1タップの育成量が+1強化され、進化や遺伝子集めがぐっと速くなります。", "You hit ¥10,000! Buy the Petting Glove in the Shop to get +1 per tap and speed up evolution and gene farming."], ["「孵化・育成」タブの卵を20回タップすると、最初の動物がランダムで誕生します。生まれた動物は自動で動物園に入って毎秒お金を稼いでくれます！", "Tap the egg 20 times in Hatch & Raise to hatch a random starter animal! It joins your zoo automatically and earns money every second."], ["最終形態でさらにタップすると限界突破し、1タップにつき収益+1円（最大+500円/秒・リセットしても保持）。", "Tap a Final Form to Limit Break: +¥1/s per tap (max +¥500/s, kept on reset)."], ["すべての配合が遺伝子2種（2体配合）に統一されました。同じレアリティでも段階ごとにしっかり強くなります！", "All fusions use 2 genes, with clear geometric power steps within every rarity!"], ["同じ属性を配置するとボーナス：2体+10% / 3体+20% / 4体+35% / 5体以上+50%。", "Same attribute bonus: 2 (+10%), 3 (+20%), 4 (+35%), 5+ (+50%)."], ["使い道のない余剰遺伝子は自動で「遺伝素」に変換されます。5個でまだ必要な遺伝子をランダムで1個ゲット！", "Surplus genes recycle into Essence. Trade 5 for 1 random needed gene!"], ["20タップごとに進化し、収入倍率が ×1 / ×2 / ×4 / ×7 / ×10 に上がります。", "Evolves every 20 taps; income multiplier rises ×1 / ×2 / ×4 / ×7 / ×10."], ["いろいろな属性を混ぜるとボーナス：3属性+10% / 5属性+20% / 7属性+35%。", "Variety bonus: 3 attrs (+10%), 5 attrs (+20%), 7 attrs (+35%)."], ["一括リセットを使うと、第5段階の動物をまとめて第1形態に戻して遺伝子を再獲得できます。", "Bulk Reset returns all Stage 5 animals to Stage 1 to re-earn genes."], ["配置中の時間と実収益（属性シナジー・5分×5倍ボーナス・施設倍率込み）を自動記録！", "Auto-tracks display time and real revenue (with attribute synergy, 5-min ×5 bonus & facility boosts)!"], ["動物園に最大10体配置して毎秒入園料を稼ぎ、全300体・1,500形態を目指そう。", "Place up to 10 animals to earn income/s and collect all 300 species / 1,500 forms."], ["未発見の配合先でも、必要遺伝子を1種でも発見済みならシルエットが解放されます。", "Undiscovered fusions reveal a silhouette once you discover 1 parent."], ["⭐ 推し（お気に入り）の動物は動物園から外せません！先に推しを解除してください", "⭐ Favorite animal is locked! Unpin it first to remove."], ["動物をタップして20回ごとに進化（0/20/40/60/80回で全5段階）。", "Tap an animal to evolve every 20 taps (5 stages at 0/20/40/60/80)."], ["全300種・1,500形態すべての5段階進化イラストシートを収録しています。", "Includes 5-stage evolution art sheets for all 300 species / 1,500 forms."], ["あなたの「EZ 〜Evolution Zoo〜」図鑑がついに完成しました！", "Your EZ 〜Evolution Zoo〜 Encyclopedia is finally complete!"], ["「🔄 第1形態に戻す」を押すと図鑑や所持遺伝子を保ったまま再育成できます。", "Reset to St.1 keeps your Dex & genes so you can raise again."], ["動物園の毎秒収入を +20% 永続アップ！（最大Lv.20で +400%）", "+20% permanent zoo income/s per level (max +400%)"], ["貯めた入園料で「永続強化」「施設・デコ」「消費アイテム」を購入できます。", "Spend income on Upgrades, Facilities, Decorations, and Items."], ["未発見の動物はネタバレ防止のため「? / ???」で伏せられています。", "Undiscovered animals remain hidden as '?' / '???' to avoid spoilers."], ["外す動物を1体選ぶと、そのまま新しい動物と入れ替えて編成に入れます。", "Pick one animal to swap out and place the new animal right in."], ["遺伝子を組み合わせて全245種の配合（通常・上位・伝説・幻）に挑戦。", "Combine genes to unlock all 245 fusions (Normal, Upper, Legend, Myth)."], ["20回タップで初期55種からランダムに孵化（同じ種類は被りません）。", "20 taps hatch a random starter from 55 species (no duplicates)."], ["配置中の動物をタップすると観察アクションが吹き出しで表示されます。", "Tap a placed animal to view its cute observation action."], ["同属性と多属性のボーナスは合計されて毎秒収入に自動反映されます。", "Same & variety bonuses stack and apply automatically to income/s."], ["第5段階（最終形態・80タップ）になると遺伝子を自動獲得します。", "Reaching Stage 5 (80 taps) automatically grants 1 gene."], ["遺伝子チップをタップすると、その遺伝子の入手元を確認できます。", "Tap any gene chip to inspect how to obtain that gene."], ["動物園から外しました（ベンチで3分休むと✨注目タイム復活！）", "Removed from Zoo (3m bench rest restores ✨Spotlight!)"], ["カードを押すと詳細・進化リスト・必要遺伝子を確認できます。", "Tap a card to view details, evolution list, and required genes."], ["育成中の動物を毎秒自動でタップ（第5段階で遺伝子自動獲得）", "Auto-taps your active animal every second"], ["✨ 動物園に配置！注目タイム（5分間 収益+50%）発動！", "✨ Placed! Spotlight +50% active for 5 min!"], ["卵を20回タップして動物を孵化（初期55種・被りなし）。", "Tap the egg 20 times to hatch an animal (55 starters, no duplicates)."], ["第5段階（最終形態）に到達すると遺伝子を自動で1個獲得！", "Reach Stage 5 (Final Form) to automatically earn 1 gene!"], ["「おまかせ配置」で収入の高い上位10体を自動で並べます。", "Auto-Assign places your top 10 highest-earning animals automatically."], ["施設・デコは飾るだけで収入アップの効果がずっと続きます。", "Decorations provide a permanent passive income boost."], ["12タップ目以降は強いシェイク＆光の演出になります。", "Keep tapping to watch it hatch into a brand-new animal!"], ["消費アイテムは時短や育成補助に何度でも購入できます。", "Consumable items can be bought anytime to speed up collection."], ["1タップの基本量を +1 強化します（倍率とも乗算）", "+1 base progress per tap (stacks with multipliers)"], ["⭐ 推し（お気に入り）の動物は動物園から外せません！", "⭐ Favorite animal is locked!"], ["カラフルなゲートでお客さん歓迎！毎秒収入 +10%", "A colorful arch welcoming guests! Income/s +10%"], ["👑 全300種・全1,500形態 コンプリート！", "👑 All 300 Species / 1,500 Forms Complete!"], ["最大10体まで配置でき、毎秒入園料が貯まります。", "Place up to 10 animals to generate admission income every second."], ["作れる配合先が自動で一覧の上位に表示されます。", "Craftable fusions automatically sort to the top."], ["園のシンボルアトラクション！毎秒収入 +25%", "An iconic park attraction! Income/s +25%"], ["言語切替 / Switch Language", "Switch Language"], ["🏆 動物園の配置時間 TOP 3（最終形態）", "🏆 Zoo Display Time TOP 3 (Final Form)"], ["🎫 配合許可証（直近5分間の収益で永続解放）", "🎫 Fusion Permits (Unlocked permanently via 5-min revenue)"], ["EZ 〜Evolution Zoo〜の遊び方", "How to Play EZ ~Evolution Zoo~"], ["伝説の動物たちが集うお城！毎秒収入 +50%", "A castle for legendary animals! Income/s +50%"], ["セーブデータはブラウザに自動保存されます。", "Progress saves automatically in your browser."], ["🔁 編成枠がいっぱいです（入れ替え確認）", "🔁 Zoo Is Full (Swap Confirmation)"], ["新しい順（タップで下のランキングを切替）", "Newest (Tap to switch ranking below)"], ["現在配置中の10体（外す動物をタップ）", "Currently Placed (10) — tap one to swap out"], ["めざせ！全300体の図鑑コンプリート！", "Goal: Complete All 300 Species!"], ["🏆 動物園 編成ランキング（動物ごと）", "🏆 Zoo Lineup Ranking (By Animal)"], ["¥10,000達成！グローブを買おう", "¥10,000 Hit! Buy the Glove"], ["配合先や必要遺伝子の名前で検索...", "Search by result or required gene..."], ["直近で操作した動物（最大10体）", "Recent Animals (max 10)"], ["名前・No・最終形態で検索...", "Search by name, No., or final form..."], ["おおきなくちばしをぱくっと開ける", "Opens its huge bill wide"], ["カラフルなくちばしでリズムをとる", "Keeps rhythm with a vivid beak"], ["新しい動物園でスタートしました！", "Started a fresh new zoo!"], ["動物が15体に！編成を見直そう", "15 Animals! Optimize Your Zoo"], ["鼻で水をシャワーのように浴びる", "Sprays a cool shower with its trunk"], ["つやつやのお鼻をぴくっと動かす", "Twitches its shiny little snout"], ["とんとんとんとリズミカルに叩く", "Taps rhythmically like a drummer"], ["ふさふさの耳毛をぴくりと揺らす", "Twitches its tufted ear tips"], ["夢を食べるようにふわっとあくび", "Yawns softly as if eating dreams"], ["うろこのマントでくるっと丸まる", "Curls tight in its armored scales"], ["キャラクターをタップして育成", "Tap character to raise"], ["座って前足をちょこんと揃える", "Sits neatly with front paws together"], ["くちばしで水面をぱちゃぱちゃ", "Splashes the water with its bill"], ["手の中で餅のように平たくなる", "Melts flat like mochi in your hand"], ["ゆずを頭に乗せてぼーっとする", "Daydreams with a yuzu on its head"], ["にっこり笑って葉っぱを食べる", "Grins warmly while munching a leaf"], ["美しい尾羽を扇のように広げる", "Fans out its dazzling tail feathers"], ["しっぽを扇状にゆらゆら揺らす", "Sways its fan of glowing tails"], ["おおきなしっぽをゆっくり振る", "Sways its big fluffy tail slowly"], ["綿菓子みたいにふわふわ揺れる", "Bounces softly like cotton candy"], ["むちむちボディでとことこ歩く", "Waddles along with chubby cheeks"], ["ぴーちく歌っておしゃべりする", "Chirps and sings a cheerful tune"], ["長い尾っぽをぴょこぴょこ振る", "Bobs its long tail happily"], ["ぷにぷにの耳をぱたぱた動かす", "Flaps its squishy ear fins"], ["ぐるぐる貝殻でぷかぷか揺れる", "Bobs floating in its spiral shell"], ["もふもふの丸い体でじっと座る", "Sits still looking super fluffy"], ["ふさふさしっぽをぱふっと振る", "Fluffs its big striped tail"], ["ころころボールみたいに転がる", "Rolls smoothly like a little ball"], ["ふさふさ尾でゆっくり挨拶する", "Waves hello with its bushy tail"], ["ふさふさの長毛を揺らして守る", "Guards closely swaying long fur"], ["ぴょーんと勢いよくパンチ構え", "Bounces into a punchy stance"], ["にっこり手を叩いて盛り上げる", "Claps cheerfully rallying everyone"], ["雪原にちょこんと座って微笑む", "Sits neatly smiling in the snow"], ["大地の宝石をにこっと差し出す", "Offers a glowing earth gem smiling"], ["極光のマントをひらりと揺らす", "Flutters its glowing aurora cloak"], ["全300種の絆の輪を輝かせる", "Shines the bond ring of all 300"], ["両手で水の中をしゃぶしゃぶ", "Washes snacks carefully in water"], ["高い岩の上でバランスをとる", "Balances atop a high rock"], ["ごろんと転がって笹を食べる", "Rolls over munching bamboo"], ["氷の上でぴょんぴょん跳ねる", "Hops cheerfully across the ice"], ["水面で大きくしぶきをあげる", "Makes a big splash on the surface"], ["首をくるっと傾げて見つめる", "Tilts its head curiously at you"], ["しっぽを海草にくるっと巻く", "Curls its tail around seaweed"], ["太陽に向かって両手を広げる", "Stretches both arms to the sun"], ["潮をふわっと高く吹き上げる", "Spouts a tall misty fountain"], ["一瞬で画面の端へ駆け抜ける", "Zips across the screen in a flash"], ["岩山の上で腕組みして見守る", "Watches over with arms crossed"], ["鮮やかな顔を見せつけて笑う", "Shows off its vivid smile"], ["黄金の羽を舞わせて羽ばたく", "Flaps showering golden feathers"], ["空と大地を見守る構えをとる", "Stands guard over sky and earth"], ["背中の光がゆっくり呼吸する", "Lets the light on its back breathe"], ["水たまりでぱしゃっと跳ねる", "Splashes happily in a puddle"], ["梅の枝でひょこっと顔を出す", "Peeks out from a plum branch"], ["宝石色の羽をきらりと光らす", "Glints its jewel-like feathers"], ["イソギンチャクから顔を出す", "Peeks out from a sea anemone"], ["あしをくるくる動かして挨拶", "Waves its swirling arms hello"], ["甲羅からにょきっと顔を出す", "Pokes its head from its shell"], ["ふさふさ尾でバランスをとる", "Balances with its bushy tail"], ["雪の中からぴょこんと跳ねる", "Pops right up from the snow"], ["まるいお耳をぴょこんと振る", "Flops its round little ears"], ["ぱかぱか軽快にステップする", "Prances briskly in light steps"], ["首を伸ばしてあたりを眺める", "Stretches its neck to gaze around"], ["ぽけーっと日なたぼっこする", "Spaces out soaking up the sun"], ["びっくりしてぷっくり膨らむ", "Puffs up round in surprise"], ["青い瞳できりっと遠くを見る", "Gazes far with sharp blue eyes"], ["びょーんと高くジャンプする", "Springs way up into the air"], ["木の枝にひょいとぶら下がる", "Hangs casually from a tree branch"], ["小さなキバをちらっと見せる", "Flashes a peek of its tiny fangs"], ["おおきな翼みたいにはばたく", "Glides wide like giant wings"], ["きらきら黄金のエラを揺らす", "Sways its gleaming golden gills"], ["胸の三日月をきらりと見せる", "Shows off its glowing crescent mark"], ["月光に照らされて目を光らす", "Glints its eyes under moonlight"], ["立派な牙を誇らしげに見せる", "Shows off its mighty tusks proudly"], ["深海から堂々と浮かび上がる", "Rises grandly from the deep sea"], ["まつげを伏せてきりっと歩く", "Strides coolly with sharp lashes"], ["すっとフードを広げて微笑む", "Spreads its hood with a calm smile"], ["止まらずびゅーっと疾走する", "Rockets nonstop through the sea"], ["額のルビーをぴかぴか光らす", "Gleams the ruby on its forehead"], ["ブーツを鳴らして決めポーズ", "Clicks its boots striking a pose"], ["花びらの風をくるっと起こす", "Swirls up a breeze of flower petals"], ["氷晶のしっぽをきらめかせる", "Shimmers its crystal-ice tail"], ["青白い稲妻をまとって吼える", "Roars draped in pale lightning"], ["甲羅の時計盤をゆっくり回す", "Turns the clock dial on its shell"], ["3つの首に花冠をのせて笑う", "Smiles wearing flower crowns on all three"], ["はじまりの光を背負って笑う", "Smiles carrying the light of dawn"], ["まずは卵を割ってみよう！", "Crack Your First Egg!"], ["生まれた動物を育てよう！", "Raise Your First Buddy!"], ["第5段階（遺伝子獲得済）", "Stage 5 (Gene Obtained)"], ["左の卵を20回タップして", "Tap the egg on the left 20 times to"], ["クリックで配合タブへ移動", "Click to open Gene Fusion"], ["日だまりで丸くなって眠る", "Curls up for a sunny nap"], ["葉っぱの上でぷっくり鳴く", "Croaks puffed up on a leaf"], ["水輪を作ってくるくる泳ぐ", "Swims in circles making ripples"], ["ぷいぷい鳴いて並んで歩く", "Squeaks and marches in a row"], ["砂浴びしてふわっと膨らむ", "Puffs up after a dust bath"], ["岩のように静かに瞬きする", "Blinks slowly like a quiet rock"], ["手をつないでぷかぷか浮く", "Holds hands and floats peacefully"], ["首をすっと伸ばして見渡す", "Stretches its neck to look around"], ["ポケットから顔を覗かせる", "Peeks gently from its pouch"], ["竹とどんぐりを両手に持つ", "Holds bamboo and acorns together"], ["ぱちくり目を動かして泳ぐ", "Swims blinking its big eyes"], ["遠くに向かって遠吠えする", "Howls softly into the distance"], ["仲間と挨拶して立ち上がる", "Stands tall to greet its pals"], ["もちっと丸くなって寝転ぶ", "Lounges curled like squishy mochi"], ["長い首を揺らして見下ろす", "Sways its long neck looking down"], ["ふさふさのしっぽを咥える", "Holds its fluffy tail in its mouth"], ["ゆっくり微笑んで瞬きする", "Smiles slowly and blinks"], ["じっと一点を見つめて敬礼", "Stares intently and salutes"], ["雪の舞う中を音もなく飛ぶ", "Flies silently through falling snow"], ["翼を大きく広げて旋回する", "Soars wide-winged in circles"], ["ゆったり大きく口を開ける", "Opens its wide mouth peacefully"], ["たてがみを風になびかせる", "Lets its mane ripple in the wind"], ["背中だけ出して静かに回遊", "Cruises calmly showing just its fin"], ["空中でピタッとホバリング", "Hovers completely still midair"], ["のんびり水面から顔を出す", "Peeks slowly above the water"], ["角から淡い光の粒を散らす", "Scatters soft light from its horn"], ["炎の花びらを散らして舞う", "Dances scattering flame petals"], ["歩いた後に小さな花が咲く", "Tiny flowers bloom in its steps"], ["すべての動物が周りに集う", "All animals gather around it"], ["もこもこ跳ねてお辞儀する", "Bows with a fluffy little hop"], ["赤いお腹をちらっと見せる", "Flashes a peek of its red belly"], ["ちゅんちゅん首をかしげる", "Chirps and tilts its tiny head"], ["ぴゅーっと鳴いて手を振る", "Squeaks and waves a tiny paw"], ["ちょこちょこ草むらを歩く", "Scurries softly through the grass"], ["まるい瞳でじっと見つめる", "Stares warmly with round eyes"], ["雪の妖精みたいに丸くなる", "Curls up like a tiny snow fairy"], ["ぷーっと鼻を鳴らして笑う", "Snorts softly with a happy grin"], ["お耳をぴんと立てて甘える", "Perks its ears up asking for pets"], ["どっしり胸を張って見守る", "Watches calmly with chest puffed"], ["しま模様のしっぽを立てる", "Holds its striped tail up proud"], ["ふさふさの毛をなびかせる", "Lets its silky fur flow gently"], ["長い足でぴょーんと跳ねる", "Bounds far on its long legs"], ["まるくしゃがんで照れ笑い", "Curls up with a bashful smile"], ["大きなお耳で砂の音を聞く", "Listens to sand with big ears"], ["にょきっと砂から顔を出す", "Pops straight up from the sand"], ["黄金の毛皮をさらっと翻す", "Swishes its golden silky coat"], ["お鼻をくんくん地面を歩く", "Trots sniffing along the ground"], ["木の上からしっぽを垂らす", "Dangles its tail from a treetop"], ["へっちゃらな顔で胸を張る", "Puffs its chest completely fearless"], ["しましまの足でそっと歩く", "Steps quietly on striped legs"], ["海草を抱えてぷかぷか笑う", "Floats smiling hugging seaweed"], ["ぱちっと泡の輪っかを作る", "Blows a neat bubble ring"], ["お鼻をぴしっと決めて立つ", "Strikes a sharp nose-sword pose"], ["おおきな手でどーんと挨拶", "Greets loudly with a giant paw"], ["もこもこの肩をぐっと張る", "Squares its fluffy wide shoulders"], ["断崖に凛々しく立ち上がる", "Stands boldly along the cliff edge"], ["らせんの角をきらめかせる", "Shimmers its spiraled tusk"], ["巨大な翼で上昇気流に乗る", "Rides thermal drafts on huge wings"], ["大きな羽角をぴんと立てる", "Perks up its grand ear tufts"], ["長い足でどたばた全力疾走", "Sprints wildly on long legs"], ["ふわっと首を傾げて微笑む", "Tilts its head with a soft smile"], ["大きなお鼻をふふっと自慢", "Shows off its big nose proudly"], ["鋭い目をきらっと輝かせる", "Flashes a sharp gleaming gaze"], ["ぱっと襟巻きを広げて走る", "Flashes its frill and sprints off"], ["つやつやの鱗でぐるり挨拶", "Greets with sleek glossy coils"], ["お鼻の剣をきりっと構える", "Raises its sharp bill like a sword"], ["ちょうちんをぽわっと灯す", "Lights its lantern warmly"], ["硬いよろいでどっしり座る", "Sits solidly in tough armor"], ["夕焼け色の潮をふっと吹く", "Spouts sunset-colored mist"], ["首元のオレンジを輝かせる", "Gleams the bright orange at its neck"], ["雲を踏んで静かに降り立つ", "Steps down softly from the clouds"], ["渦潮をくるくる操って笑う", "Smiles spinning whirlpool rings"], ["翼と尾をしなやかに構える", "Readies wings and tail gracefully"], ["気品あふれるお辞儀をする", "Offers a noble courteous bow"], ["大樹の根を守るように立つ", "Stands guarding the world tree"], ["光の軌道を描いて駆け回る", "Dashes drawing trails of light"], ["水滴の王冠をきらめかせる", "Glints its sparkling water crown"], ["花吹雪と一緒に舞い降りる", "Drifts down in a cherry-blossom storm"], ["雪結晶の羽を優雅に広げる", "Spreads crystalline snowflake wings"], ["流れ星を追いかけて跳ねる", "Leaps chasing shooting stars"], ["虹の橋を蹴って飛び上がる", "Springs off a shimmering rainbow bridge"], ["森と空の風をまとって飛ぶ", "Soars on winds of forest and sky"], ["黄金の羽から閃光を散らす", "Scatters sparks from golden wings"], ["真珠の角で波間を輝かせる", "Lights the waves with a pearl horn"], ["黄金のモフモフに包まれる", "Wraps itself in golden fluff"], ["宝石ユーカリを抱きしめる", "Hugs a sparkling jewel eucalyptus"], ["星海の波を静かに切り裂く", "Slices quietly through starry waves"], ["タロット模様の羽を広げる", "Fans out tarot-patterned feathers"], ["育成中（第1〜4段階）", "Raising (St.1–4)"], ["遺伝子配合ができるよ！", "Gene Fusion Unlocked!"], ["🏞️ 動物園で編成する", "🏞️ Arrange Zoo"], ["マイペースに完全制覇！", "Cleared at your own pace!"], ["🎉 新しい仲間が誕生！", "🎉 A New Buddy Hatched!"], ["しっぽを振って駆け回る", "Wags its tail and dashes around"], ["耳をぴょこぴょこ揺らす", "Wiggles its floppy ears"], ["枯れ葉の中から顔を出す", "Peeks out from autumn leaves"], ["おしりを振って行進する", "Waddles in a happy parade"], ["肩に乗ってリズムをとる", "Perches on your shoulder to a beat"], ["お腹で小石をお手玉する", "Juggles pebbles on its belly"], ["もこもこ毛づくろいする", "Grooms its fluffy wool"], ["両手を上げて威嚇ポーズ", "Raises both paws in a cute threat pose"], ["小枝を運んでダムを作る", "Carries twigs to build a dam"], ["針をシャラシャラ鳴らす", "Rattles its quills softly"], ["氷を抱いてごろごろする", "Hugs an ice block and rolls"], ["真っ白な笑顔で駆け寄る", "Runs up with a snowy white smile"], ["ジャンプして輪をくぐる", "Leaps cleanly through a hoop"], ["片足でバランスよく立つ", "Balances neatly on one leg"], ["雪に溶け込むように佇む", "Stands quietly blending with snow"], ["水浴びしてキリッと睨む", "Bathes and gives a sharp glare"], ["大きなあくびを披露する", "Shows off a giant yawn"], ["立派な角に飾りをゆらす", "Shakes ornaments on grand antlers"], ["翼でハートを作って泳ぐ", "Forms a heart shape with its wings"], ["羽をぱたぱたさせて光る", "Flutters its tiny wings glowing"], ["虹の軌跡を引いて翔ける", "Soars leaving a rainbow trail"], ["雷の光をまとって跳ねる", "Leaps crackling with lightning"], ["雲をまとって螺旋に昇る", "Spirals upward wrapped in clouds"], ["星のかけらを抱えて漂う", "Drifts holding a tiny star shard"], ["ちょこんと二本足で立つ", "Stands neatly on two hind legs"], ["木の実をちょんっと運ぶ", "Carries a tiny berry carefully"], ["風を切ってすいっと飛ぶ", "Zips swiftly cutting the breeze"], ["まるまってすやすや眠る", "Curls up sleeping peacefully"], ["おひげをぴくぴく動かす", "Twitches its tiny whiskers"], ["ふさふさのエラを揺らす", "Sways its frilly feathery gills"], ["ひらひら尾びれを揺らす", "Flutters its flowing tail fin"], ["ひらりとターンして泳ぐ", "Swims with a graceful twirl"], ["きらきら色を変えて光る", "Shimmers shifting colors softly"], ["日なたでぺたっと温まる", "Basks flat in a sunny spot"], ["にこっと壁から手を振る", "Waves cheerfully from the wall"], ["胸を張ってコケコッコー", "Puffs its chest and crows loud"], ["クンクン地面を探検する", "Sniffs around exploring the ground"], ["軽やかにステップを踏む", "Steps lightly in a nimble trot"], ["エメラルドの瞳で微笑む", "Smiles with emerald green eyes"], ["長い耳をぱたんと揺らす", "Flops its long ears gently"], ["枝のてっぺんから見渡す", "Surveys from the topmost branch"], ["まっすぐ空へ羽を広げる", "Spreads its wings straight skyward"], ["きらきら笑顔で駆け寄る", "Dashes over with a sparkling grin"], ["キリッと胸を張って座る", "Sits sharply with chest puffed"], ["じゃれてころころ転がる", "Tumbles playfully in a roll"], ["木陰から静かに観察する", "Watches quietly from the shade"], ["氷の上で優雅に手を振る", "Waves gracefully atop the ice"], ["にこにこ両手で拍手する", "Claps both flippers cheerfully"], ["天使みたいな笑顔で挨拶", "Greets with an angelic smile"], ["ぱっと虹色に色を変える", "Shifts into bright rainbow hues"], ["王様みたいに堂々と座る", "Sits royally like a little king"], ["力強く地面を踏みしめる", "Stomps firmly on the ground"], ["岩山を軽々と跳び越える", "Leaps lightly over craggy peaks"], ["尖った耳毛で気配を読む", "Senses movement with tufted ears"], ["潮の流れを穏やかに読む", "Reads the ocean currents calmly"], ["夜の翼をふわっと広げる", "Spreads its soft nocturnal wings"], ["白い頭をきりっと上げる", "Lifts its crisp white head proud"], ["青い首とトサカを光らす", "Glows its vivid blue crest"], ["胸をどんと叩いて見守る", "Thumps its chest watching over"], ["長い腕でのんびり考える", "Ponders calmly with long arms"], ["みんなに笑顔で握手する", "Shakes hands warmly with everyone"], ["ぴかっと歯を見せて笑う", "Grins flashing sparkling teeth"], ["深海の光をまとって漂う", "Drifts wrapped in deep-sea glow"], ["丸い兜をピカピカに磨く", "Polishes its round helmet shiny"], ["ながーい足を優雅に組む", "Crosses its super long legs"], ["星の息吹をまとって立つ", "Stands wrapped in starlight breath"], ["黄金の冠をきらめかせる", "Shimmers its golden crown"], ["海と空をひと結びにする", "Loops sea and sky into one ring"], ["氷の鎖を光に変えて笑う", "Turns icy chains to light and smiles"], ["金の天秤をそっと掲げる", "Lifts a golden scale gently"], ["黄金の鈴を鳴らして踊る", "Dances ringing golden bells"], ["太陽と月の瞳を光らせる", "Shines eyes of sun and moon"], ["三日月に腰掛けて微笑む", "Sits smiling upon a crescent moon"], ["太陽のたてがみを燃やす", "Blazes brightly with a solar mane"], ["銀河の書をゆっくり開く", "Slowly opens a tome of galaxies"], ["星雲の潮をふわりと吹く", "Spouts a soft mist of nebulae"], ["紅葉の風をまとって立つ", "Stands wrapped in autumn maple wind"], ["大きな耳で星の歌を聴く", "Listens to star songs with big ears"], ["星のかけらでお手玉する", "Juggles glowing star shards"], ["湯けむりと光輪で癒やす", "Heals with warm steam and a halo"], ["動物園に配置しました！", "Placed in Zoo!"], ["推し設定を解除しました", "Unpinned Favorite"], ["💕 タップして育てる", "💕 Tap to Raise"], ["🛍️ ショップへ行く", "🛍️ Go to Shop"], ["30日目以内コンプ！", "Cleared within Day 30!"], ["45日目以内コンプ！", "Cleared within Day 45!"], ["60日目以内コンプ！", "Cleared within Day 60!"], ["自己ベスト 5分収益", "Best 5-Min Revenue"], ["動物を迎えましょう！", "welcome a new animal!"], ["✨ 遺伝素リサイクル", "✨ Gene Essence Recycle"], ["♪ 陽だまりの動物園", "♪ Sunny Zoo Theme"], ["メインナビゲーション", "Main navigation"], ["日別売上データベース", "Daily Revenue Database"], ["頬袋に木の実を詰める", "Stuffs nuts into its cheeks"], ["両手でどんぐりを回す", "Spins an acorn with both paws"], ["びっくりして丸くなる", "Curls into a surprised little ball"], ["短い足で全力疾走する", "Sprints at full speed on short legs"], ["低い姿勢で獲物を狙う", "Crouches low stalking a toy"], ["雪の中にすっぽり潜る", "Dives right into the fluffy snow"], ["枝にぺたりと張りつく", "Clings flat onto a branch"], ["足元で温めながら歩く", "Waddles keeping its toes warm"], ["直立して遠くを見張る", "Stands upright scanning the horizon"], ["幹にぎゅっと抱きつく", "Hugs a tree trunk tightly"], ["軽やかに草原を駆ける", "Gallops lightly across the plains"], ["力強く水面を飛び出す", "Breaches powerfully out of the sea"], ["元気に土を掘って遊ぶ", "Digs happily in the soft dirt"], ["渦潮の輪を描いて泳ぐ", "Swims drawing swirling whirlpools"], ["3つの影で仲良く遊ぶ", "Plays happily with three shadows"], ["五色の光を放って鳴く", "Sings radiating five-colored light"], ["くるくる尻尾を揺らす", "Wiggles its curly little tail"], ["短い足でてちてち歩く", "Trots cutely on tiny legs"], ["ふわふわ抱っこを待つ", "Waits for a fluffy cuddle"], ["首をくるっとかしげる", "Tilts its head in a full circle"], ["土をほりほり顔を出す", "Digs up soil and pops its nose out"], ["くねくねダンスで喜ぶ", "Does a wiggly happy dance"], ["ぴよぴよ行進して歩く", "Marches along peeping happily"], ["潮風に乗って羽ばたく", "Flaps riding the cool sea breeze"], ["黄金の斑紋を輝かせる", "Makes its golden spots shine"], ["吹雪の中でも凛と立つ", "Stands calm inside a blizzard"], ["丸い体でてこてこ歩く", "Waddles cutely with a round body"], ["小さく吼えて照れ笑い", "Lets out a shy little roar"], ["堂々と地面を見下ろす", "Surveys the ground majestically"], ["立派な角に雪を乗せる", "Balances snow on grand antlers"], ["静かに翼マントを翻す", "Sweeps its winged cloak silently"], ["風を切って翼を広げる", "Spreads wings cutting the wind"], ["虹色の尾で空を撫でる", "Brushes the sky with a rainbow tail"], ["小さな炎の輪をくぐる", "Leaps smoothly through a flame hoop"], ["紫の星光マントを翻す", "Sweeps a cloak of violet starlight"], ["動物園から外しました", "Removed from Zoo"], ["エターナルの遺伝子", "Eternal Gene"], ["🥚 卵を割りに行く", "🥚 Go Hatch an Egg"], ["📖 図鑑を見てみる", "📖 View Encyclopedia"], ["🧬 配合ラボへ行く", "🧬 Go to Fusion Lab"], ["🔄 第1形態に戻す", "🔄 Reset to Stage 1"], ["属性ボーナスの説明", "Attribute bonus guide"], ["お腹でツルッと滑る", "Slides smoothly on its belly"], ["ふわふわ跳ねて回る", "Bounces around like a cloud"], ["大きな耳で風を聞く", "Listens to the wind with big ears"], ["お腹をぽんぽん叩く", "Pats its round belly like a drum"], ["枝から枝へ滑空する", "Glides gracefully from branch to branch"], ["冠羽を揺らして歌う", "Sings while bobbing its crest"], ["ゆったり光って漂う", "Drifts along glowing softly"], ["ほっぺに種をしまう", "Tucks seeds inside its cheeks"], ["青い瞳で優雅に歩く", "Walks gracefully with blue eyes"], ["片足でぴたりと佇む", "Stands still on one slender leg"], ["翼をぱたぱた乾かす", "Flaps to dry its dark wings"], ["海へ歌声を響かせる", "Sends its song across the ocean"], ["炎と雷を同時に灯す", "Lights flame and thunder together"], ["星模様の笹をかじる", "Nibbles star-patterned bamboo"], ["お金が足りません！", "Not enough coins!"], ["資金が足りません！", "Not enough coins!"], ["上位配合 許可証", "Upper Fusion Permit"], ["伝説配合 許可証", "Legend Fusion Permit"], ["SR（伝説配合）", "SR (Legend Fusion)"], ["SSR（幻配合）", "SSR (Mythic Fusion)"], ["🔄 一括リセット", "🔄 Reset All"], ["⏱️ 編成時間順", "⏱️ By Display Time"], ["📖 図鑑から選ぶ", "📖 Pick from Dex"], ["遺伝子数：すべて", "Genes: All"], ["並替：図鑑No順", "Sort: Dex No."], ["並替：進化段階順", "Sort: Stage"], ["作れるレシピのみ", "Craftable Only"], ["獲得遺伝子（種）", "Genes Obtained"], ["さっそく育てる！", "Raise Now!"], ["遺伝子配合の説明", "Gene Fusion guide"], ["アドバイスを見る", "Show next-step tip"], ["一列になって泳ぐ", "Swims cleanly in single file"], ["幻配合 許可証", "Mythic Fusion Permit"], ["N（通常配合）", "N (Normal Fusion)"], ["R（通常配合）", "R (Normal Fusion)"], ["R（上位配合）", "R (Upper Fusion)"], ["チュートリアル", "Tutorial"], ["敏腕ブリーダー", "Master Breeder"], ["人気動物園の主", "Star Zoo Keeper"], ["💰 累計収益順", "💰 By Total Revenue"], ["▶ スタート！", "▶ Start!"], ["レア度：すべて", "Rarity: All"], ["並替：レア度順", "Sort: Rarity"], ["未配合レシピ（", "Unfused Recipes ("], ["この画面の説明", "About this screen"], ["ショップの説明", "Shop guide"], ["タイトル画面へ", "Back to Title"], ["恥ずかしがり屋", "Shy"], ["動物園のルール", "Zoo Rules"], ["この動物を育成", "Raise This"], ["次の許可証：", "Next Permit: "], ["のんびり園長", "Chill Director"], ["✨ 幻・神話", "✨ Mythic / Legendary"], ["ℹ️ ヘルプ", "ℹ️ Help"], ["属性：すべて", "Attribute: All"], ["やってみる！", "Let's Try!"], ["動物園に配置", "Place in Zoo"], ["次の進化まで", "Next Evolution"], ["動物園の説明", "Zoo guide"], ["たまごの説明", "Egg guide"], ["アシスタント", "Assistant"], ["いたずら好き", "Mischievous"], ["フレンドリー", "Friendly"], ["ミステリアス", "Mysterious"], ["ロマンチスト", "Romantic"], ["優しい力持ち", "Gentle Giant"], ["元気いっぱい", "Energetic"], ["堂々たる王者", "Majestic King"], ["愛嬌たっぷり", "Charming"], ["気品たっぷり", "Refined"], ["無口な守護者", "Silent Guardian"], ["目立ちたがり", "Show-off"], ["超マイペース", "Ultra Chill"], ["属性ボーナス", "Attribute Bonus"], ["詳細を閉じる", "Close Details"], ["孵化・育成", "Hatch & Raise"], ["伝説の園長", "Legendary Director"], ["はじめから", "Start Over"], ["直近5分：", "Last 5m: "], ["飼育員メモ", "Keeper Tip"], ["育成の説明", "Raising guide"], ["図鑑の説明", "Encyclopedia guide"], ["おしゃべり", "Chatty"], ["おとなしい", "Quiet"], ["きれい好き", "Neat"], ["ストイック", "Stoic"], ["スピード狂", "Speedster"], ["マイペース", "Easy-paced"], ["好奇心旺盛", "Curious"], ["度胸がある", "Bold"], ["王者の風格", "Royal Aura"], ["礼儀正しい", "Polite"], ["警戒心強め", "Wary"], ["負けず嫌い", "Competitive"], ["長寿の知恵", "Elder Wisdom"], ["静かなる力", "Quiet Strength"], ["食いしん坊", "Foodie"], ["騎士道精神", "Chivalrous"], ["育成ルーム", "Raising Room"], ["遺伝子配合", "Gene Fusion"], ["遺伝子：", "Genes: "], ["許可証：", "Permit: "], ["💕 育成", "💕 Raise"], ["‹ 前へ", "‹ Prev"], ["次へ ›", "Next ›"], ["孵化まで", "Until Hatch"], ["おすすめ", "TIP"], ["前の動物", "Previous animal"], ["次の動物", "Next animal"], ["おしゃれ", "Stylish"], ["おっとり", "Easygoing"], ["ごきげん", "Cheerful"], ["とぼけ屋", "Goofy"], ["どっしり", "Steady"], ["にぎやか", "Lively"], ["のんびり", "Laid-back"], ["ふわふわ", "Fluffy"], ["まっすぐ", "Honest"], ["やさしい", "Kind"], ["やんちゃ", "Playful"], ["スマイル", "Smiley"], ["ツンデレ", "Tsundere"], ["ワイルド", "Wild"], ["凛々しい", "Gallant"], ["勇ましい", "Valiant"], ["古の知恵", "Ancient Wisdom"], ["夢見心地", "Dreamy"], ["威厳ある", "Noble"], ["家族思い", "Family-minded"], ["寝ぼすけ", "Sleepyhead"], ["平和主義", "Pacifist"], ["慈愛深い", "Benevolent"], ["気まぐれ", "Whimsical"], ["気品ある", "Elegant"], ["無限の愛", "Endless Love"], ["甘えん坊", "Affectionate"], ["用心深い", "Cautious"], ["群れ好き", "Pack-lover"], ["聞き上手", "Good Listener"], ["自由奔放", "Unbound"], ["誇り高い", "Proud"], ["頼もしい", "Reliable"], ["ショップ", "Shop"], ["観察する", "Observe"], ["許可証", "Permit"], ["あとで", "Later"], ["全記録", "All Records"], ["クール", "Cool"], ["スロー", "Mellow"], ["ド派手", "Flashy"], ["働き者", "Hardworking"], ["優しい", "Gentle"], ["包容力", "Warm-hearted"], ["守護者", "Guardian"], ["情熱的", "Fiery"], ["気高い", "Lofty"], ["清らか", "Pure"], ["照れ屋", "Bashful"], ["眠り姫", "Sleeping Beauty"], ["社交的", "Sociable"], ["神秘的", "Mystical"], ["穏やか", "Calm"], ["紳士的", "Gentlemanly"], ["華やか", "Gorgeous"], ["頭脳派", "Brainy"], ["全体", "All"], ["説明", "Help"], ["億円", "億"], ["不動", "Unshakable"], ["不屈", "Resilient"], ["俊敏", "Agile"], ["儚い", "Fleeting"], ["優雅", "Graceful"], ["公正", "Just"], ["勇敢", "Brave"], ["博識", "Knowledgeable"], ["器用", "Dexterous"], ["堂々", "Stately"], ["壮大", "Grand"], ["威厳", "Dignified"], ["孤高", "Lone Wolf"], ["忠実", "Loyal"], ["忠義", "Devoted"], ["情熱", "Passionate"], ["慈愛", "Compassionate"], ["敏捷", "Nimble"], ["活発", "Active"], ["温厚", "Mild-mannered"], ["無垢", "Innocent"], ["神聖", "Sacred"], ["繊細", "Delicate"], ["自由", "Free-spirited"], ["誠実", "Sincere"], ["象徴", "Symbolic"], ["豪快", "Hearty"], ["賢い", "Clever"], ["身軽", "Light-footed"], ["軽快", "Breezy"], ["鋭い", "Sharp"], ["陽気", "Jolly"], ["雄大", "Magnificent"], ["静か", "Serene"], ["図鑑", "Encyclopedia"], ["外す", "Remove"]];
   const _origTranslateString = translateString;
   translateString = function(str) {
     if (!str || !/[ぁ-んァ-ヶ一-龯]/.test(str)) return str;
