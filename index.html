@@ -1473,8 +1473,11 @@
   /* === EZ Assistant (Oshi Mascot FAB + Pop-Zine Speech Bubble) === */
   #ezAssistFab {
     position: fixed;
-    right: 14px;
-    bottom: 84px;
+    right: 10px;
+    top: 50%;
+    top: 50dvh;
+    bottom: auto;
+    transform: translateY(-50%);
     z-index: 45;
     width: 56px;
     height: 56px;
@@ -1564,8 +1567,11 @@
   }
   #ezAssistBubble {
     position: fixed;
-    right: 14px;
-    bottom: 150px;
+    right: 74px;
+    top: 50%;
+    top: 50dvh;
+    bottom: auto;
+    transform: translateY(-50%);
     width: min(306px, calc(100vw - 28px));
     z-index: 46;
     background: #fffdf7;
@@ -2291,13 +2297,13 @@
 </nav>
 
 <!-- EZ Assistant (Oshi Icon FAB + Speech Bubble) -->
-<button type="button" id="ezAssistFab" aria-label="アドバイスを見る">
+<button type="button" id="ezAssistFab" aria-label="アドバイスを見る" style="position:fixed;right:10px;top:50%;top:50dvh;bottom:auto;transform:translateY(-50%);z-index:45;">
   <span id="ezAssistFabAvatar" class="ez-assist-fab-avatar">💡</span>
   <span id="ezAssistBulbChip" class="ez-assist-bulb hidden">💡</span>
   <span id="ezAssistDot" class="ez-assist-dot hidden">!</span>
   <span id="ezAssistFabName">飼育員</span>
 </button>
-<div id="ezAssistBubble" class="hidden" role="dialog" aria-live="polite" aria-label="アシスタント">
+<div id="ezAssistBubble" class="hidden" role="dialog" aria-live="polite" aria-label="アシスタント" style="position:fixed;right:74px;top:50%;top:50dvh;bottom:auto;transform:translateY(-50%);z-index:46;">
   <div class="ez-assist-head">
     <div style="display:flex;align-items:center;gap:6px;min-width:0;">
       <span class="ez-assist-name-pill"><span id="ezAssistName">飼育員メモ</span></span>

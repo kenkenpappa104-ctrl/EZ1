@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ez-zoo-pwa-v26';
+const CACHE_NAME = 'ez-zoo-pwa-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
