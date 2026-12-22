@@ -1853,9 +1853,21 @@
     to { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); }
   }
 
+
+  /* === Hide Bottom Nav & Assistant on Title Screen (v29) === */
+  #titleScreen { z-index: 200 !important; }
+  body.title-active #bottomNav,
+  body.title-active #ezAssistFab,
+  body.title-active #ezAssistBubble,
+  body:has(#titleScreen:not(.hidden)) #bottomNav,
+  body:has(#titleScreen:not(.hidden)) #ezAssistFab,
+  body:has(#titleScreen:not(.hidden)) #ezAssistBubble {
+    display: none !important;
+  }
+
 </style>
 </head>
-<body class="pb-14" data-scene="zoo">
+<body class="pb-14 title-active" data-scene="zoo">
 <div id="ambientSky" aria-hidden="true"></div>
 <div id="comboBadge" aria-live="polite"></div>
 
@@ -3490,6 +3502,7 @@
     if (!ts) return;
     if (typeof unlockAudioAndStartBgm === 'function') unlockAudioAndStartBgm();
     if (typeof sfxHatch === 'function') sfxHatch();
+    document.body.classList.remove('title-active');
     ts.classList.add('closing');
     setTimeout(() => { ts.classList.add('hidden'); ts.classList.remove('closing'); checkTutorials(); }, 330);
   }
@@ -3499,6 +3512,7 @@
     renderTitleShowcase();
     updateTitleScreenInfo();
     ts.classList.remove('hidden', 'closing');
+    document.body.classList.add('title-active');
   }
 
   function getAttributeBonusInfo() {
